@@ -1,4 +1,4 @@
-# Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge)
+# HEK-Autoservice – Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge)
 
 Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft im Browser (Laptop, iPad, Handy).
 
@@ -35,6 +35,12 @@ Fahrzeuge lassen sich in der Kundenansicht über "Ansehen" in allen Details anze
 - Kunden und Fahrzeuge mit Aufträgen lassen sich nicht mehr löschen.
 
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe3.sql` einfügen und auf **Run** klicken.
+
+## Marke
+
+Name und Logo von HEK-Autoservice (Sechskant-Mutter mit H, Orange `#E8601C`, Anthrazit `#1B1F24`, Schrift Archivo) sind auf der Anmeldeseite, in der Kopfzeile und als Browser-Symbol eingebaut. Es gibt eine helle und eine dunkle Variante, die automatisch mit der Darstellung wechselt. Die Schrift wird mit der App ausgeliefert (kein Google-Aufruf, wegen DSGVO).
+
+Dateien: `components/Logo.tsx`, `lib/marke.ts`, `app/icon.svg`.
 
 ## Einrichtung (einmalig, ca. 20 Minuten)
 

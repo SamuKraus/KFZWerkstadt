@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import "@fontsource/archivo/latin-600.css";
+import "@fontsource/archivo/latin-800.css";
 import "./globals.css";
 
 export const metadata = {
-  title: "Werkstatt",
-  description: "Verwaltung für unsere Kfz-Werkstatt",
+  title: "HEK-Autoservice",
+  description: "Verwaltung für die Werkstatt von HEK-Autoservice",
 };
 
 export const viewport = {
