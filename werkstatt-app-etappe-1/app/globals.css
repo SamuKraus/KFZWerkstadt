@@ -19,6 +19,7 @@
   --danger-line: #f4b8b3;
   --ok-bg: #dcfae6;
   --warnbox-bg: #fff5f4;
+  --info-bg: #e3edfd;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,6 +44,7 @@
     --danger-line: #6b3030;
     --ok-bg: #12301f;
     --warnbox-bg: #2a1717;
+    --info-bg: #1b2a45;
   }
 }
 
@@ -67,6 +69,7 @@
   --danger-line: #6b3030;
   --ok-bg: #12301f;
   --warnbox-bg: #2a1717;
+  --info-bg: #1b2a45;
 }
 
 * { box-sizing: border-box; }
@@ -161,3 +164,11 @@ dl.details dd { margin: 0; word-break: break-word; }
 
 .themewahl { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--muted); }
 .themewahl select { width: auto; padding: 6px 8px; font-size: 14px; }
+
+.badge.blau { background: var(--info-bg); color: var(--link); }
+.pos { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pos:last-of-type { border-bottom: none; }
+.tabs { overflow-x: auto; }
+.tab { white-space: nowrap; }
+select.klein { width: auto; padding: 6px 8px; font-size: 14px; }
+.summe { display: flex; justify-content: space-between; font-weight: 600; padding-top: 8px; }
