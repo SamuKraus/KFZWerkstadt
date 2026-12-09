@@ -27,3 +27,14 @@ export function parseBetrag(roh: string): number | null {
 export function summeMaterial(teile: AuftragTeil[]): number {
   return Math.round(teile.reduce((s, t) => s + t.menge * t.einkaufspreis, 0) * 100) / 100;
 }
+
+export const BESTELL_STATUS = [
+  { wert: "offen", label: "Wird gesammelt", klasse: "" },
+  { wert: "bestellt", label: "Bestellt", klasse: "blau" },
+  { wert: "geliefert", label: "Geliefert", klasse: "ok" },
+  { wert: "storniert", label: "Storniert", klasse: "rot" },
+] as const;
+
+export function bestellStatusInfo(wert: string) {
+  return BESTELL_STATUS.find((s) => s.wert === wert) ?? BESTELL_STATUS[0];
+}

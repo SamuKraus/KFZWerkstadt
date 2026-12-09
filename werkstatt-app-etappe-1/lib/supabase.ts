@@ -78,3 +78,33 @@ export type Bewegung = {
   grund: string | null;
   erstellt_am: string;
 };
+
+export type BestellPosition = {
+  id: string;
+  bestellung_id: string;
+  teil_id: string | null;
+  auftrag_id: string | null;
+  bezeichnung: string;
+  artikelnummer: string | null;
+  menge: number;
+  einkaufspreis: number;
+  link: string | null;
+  erstellt_am: string;
+};
+
+export type Bestellung = {
+  id: string;
+  nummer: number;
+  haendler: string | null;
+  haendler_link: string | null;
+  extern_nummer: string | null;
+  status: string;
+  bestellt_am: string | null;
+  erwartet_am: string | null;
+  geliefert_am: string | null;
+  notiz: string | null;
+  erstellt_am: string;
+  bestell_positionen: BestellPosition[];
+};
+
+export type VorschlagIgnoriert = { teil_id: string; bestand: number };
