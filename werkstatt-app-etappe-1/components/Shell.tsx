@@ -7,6 +7,7 @@ import Lager from "@/components/Lager";
 import Kunden from "@/components/Kunden";
 import Auftraege from "@/components/Auftraege";
 import ThemeToggle from "@/components/ThemeToggle";
+import Logo from "@/components/Logo";
 
 type Seite = "auftraege" | "lager" | "kunden";
 
@@ -16,8 +17,9 @@ export default function Shell({ session }: { session: Session }) {
   return (
     <div className="wrap">
       <div className="topbar" style={{ marginBottom: 8 }}>
-        <div className="muted">Angemeldet als {session.user.email}</div>
+        <Logo groesse={44} />
         <div className="row">
+          <span className="muted kopf-mail">{session.user.email}</span>
           <ThemeToggle />
           <button onClick={() => supabase.auth.signOut()}>Abmelden</button>
         </div>

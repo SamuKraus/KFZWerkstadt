@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import ThemeToggle from "@/components/ThemeToggle";
+import Logo from "@/components/Logo";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -25,7 +26,10 @@ export default function Login() {
   return (
     <div className="wrap" style={{ maxWidth: 420, paddingTop: 48 }}>
       <div className="card">
-        <h1 style={{ marginTop: 0 }}>Werkstatt</h1>
+        <div style={{ margin: "8px 0 20px" }}>
+          <Logo groesse={64} />
+        </div>
+        <h1 className="sr-only">HEK-Autoservice – Anmeldung</h1>
         <p className="muted">Bitte melde dich an.</p>
         <form onSubmit={anmelden}>
           <div style={{ marginBottom: 12 }}>
