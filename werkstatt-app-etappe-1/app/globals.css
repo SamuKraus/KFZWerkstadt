@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #f6f7f9;
   --card: #ffffff;
   --text: #1c2230;
@@ -6,10 +7,66 @@
   --line: #e3e6ec;
   --accent: #1f5fbf;
   --accent-dark: #164a96;
+  --link: #1f5fbf;
   --warn-bg: #fff1e6;
   --warn: #b54708;
   --ok: #067647;
   --danger: #b42318;
+  --input-bg: #ffffff;
+  --surface-2: #fafbfc;
+  --badge-bg: #eef2f6;
+  --danger-bg: #fee4e2;
+  --danger-line: #f4b8b3;
+  --ok-bg: #dcfae6;
+  --warnbox-bg: #fff5f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1218;
+    --card: #181c25;
+    --text: #e6e9f0;
+    --muted: #a3acbd;
+    --line: #2f3646;
+    --accent: #2f6fdb;
+    --accent-dark: #2559b5;
+    --link: #7db0ff;
+    --warn-bg: #3a2a14;
+    --warn: #f5b05a;
+    --ok: #5fd08f;
+    --danger: #ff8a80;
+    --input-bg: #0f1218;
+    --surface-2: #131720;
+    --badge-bg: #272d3b;
+    --danger-bg: #3d1f1f;
+    --danger-line: #6b3030;
+    --ok-bg: #12301f;
+    --warnbox-bg: #2a1717;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1218;
+  --card: #181c25;
+  --text: #e6e9f0;
+  --muted: #a3acbd;
+  --line: #2f3646;
+  --accent: #2f6fdb;
+  --accent-dark: #2559b5;
+  --link: #7db0ff;
+  --warn-bg: #3a2a14;
+  --warn: #f5b05a;
+  --ok: #5fd08f;
+  --danger: #ff8a80;
+  --input-bg: #0f1218;
+  --surface-2: #131720;
+  --badge-bg: #272d3b;
+  --danger-bg: #3d1f1f;
+  --danger-line: #6b3030;
+  --ok-bg: #12301f;
+  --warnbox-bg: #2a1717;
 }
 
 * { box-sizing: border-box; }
@@ -40,7 +97,7 @@ body {
 input, select, textarea {
   width: 100%; padding: 10px 12px; font-size: 16px;
   border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; color: var(--text);
+  background: var(--input-bg); color: var(--text);
 }
 label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
 
@@ -49,7 +106,7 @@ label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px
 
 button {
   font-size: 16px; padding: 10px 16px; border-radius: 8px;
-  border: 1px solid var(--line); background: #fff; color: var(--text);
+  border: 1px solid var(--line); background: var(--input-bg); color: var(--text);
   cursor: pointer; min-height: 44px;
 }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -61,7 +118,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 
 .badge {
   display: inline-block; padding: 2px 10px; border-radius: 999px;
-  font-size: 13px; background: #eef2f6; color: var(--text);
+  font-size: 13px; background: var(--badge-bg); color: var(--text);
 }
 .badge.warn { background: var(--warn-bg); color: var(--warn); }
 
@@ -76,28 +133,31 @@ table.hist td, table.hist th { padding: 6px 4px; border-bottom: 1px solid var(--
 .plus { color: var(--ok); }
 .minus { color: var(--danger); }
 
-a { color: var(--accent); }
+a { color: var(--link); }
 
 .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
 .tab {
   border: none; border-bottom: 3px solid transparent; border-radius: 0;
   background: transparent; padding: 10px 12px; color: var(--muted);
 }
-.tab.aktiv { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.tab.aktiv { color: var(--text); border-bottom-color: var(--link); font-weight: 600; }
 
 .fahrzeug {
   border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 8px;
-  background: #fafbfc;
+  background: var(--surface-2);
 }
-.badge.rot { background: #fee4e2; color: var(--danger); }
-.badge.ok { background: #dcfae6; color: var(--ok); }
+.badge.rot { background: var(--danger-bg); color: var(--danger); }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
 .kennzeichen { font-weight: 600; letter-spacing: 0.5px; }
 
-button.danger { border-color: #f4b8b3; color: var(--danger); }
-button.danger:hover { background: #fee4e2; }
+button.danger { border-color: var(--danger-line); color: var(--danger); }
+button.danger:hover { background: var(--danger-bg); }
 .warnbox {
-  border: 1px solid #f4b8b3; background: #fff5f4; border-radius: 8px; padding: 12px;
+  border: 1px solid var(--danger-line); background: var(--warnbox-bg); border-radius: 8px; padding: 12px;
 }
 dl.details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 15px; }
 dl.details dt { color: var(--muted); }
 dl.details dd { margin: 0; word-break: break-word; }
+
+.themewahl { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--muted); }
+.themewahl select { width: auto; padding: 6px 8px; font-size: 14px; }

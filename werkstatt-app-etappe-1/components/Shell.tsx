@@ -5,6 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import Lager from "@/components/Lager";
 import Kunden from "@/components/Kunden";
+import ThemeToggle from "@/components/ThemeToggle";
 
 type Seite = "lager" | "kunden";
 
@@ -15,7 +16,10 @@ export default function Shell({ session }: { session: Session }) {
     <div className="wrap">
       <div className="topbar" style={{ marginBottom: 8 }}>
         <div className="muted">Angemeldet als {session.user.email}</div>
-        <button onClick={() => supabase.auth.signOut()}>Abmelden</button>
+        <div className="row">
+          <ThemeToggle />
+          <button onClick={() => supabase.auth.signOut()}>Abmelden</button>
+        </div>
       </div>
 
       <div className="tabs" role="tablist">

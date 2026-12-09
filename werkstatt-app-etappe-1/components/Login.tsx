@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -54,6 +55,9 @@ export default function Login() {
           </button>
           {fehler && <p className="error">{fehler}</p>}
         </form>
+        <div style={{ marginTop: 16 }}>
+          <ThemeToggle />
+        </div>
       </div>
     </div>
   );
