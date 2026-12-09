@@ -16,7 +16,7 @@ const leer = {
   notiz: "",
 };
 
-export default function Lager({ email }: { email: string }) {
+export default function Lager() {
   const [teile, setTeile] = useState<Teil[]>([]);
   const [suche, setSuche] = useState("");
   const [nurWenig, setNurWenig] = useState(false);
@@ -117,18 +117,12 @@ export default function Lager({ email }: { email: string }) {
   }
 
   return (
-    <div className="wrap">
+    <div>
       <div className="topbar">
-        <div>
-          <h1>Lager</h1>
-          <div className="muted">Angemeldet als {email}</div>
-        </div>
-        <div className="row">
-          <button className="primary" onClick={() => setZeigeForm(!zeigeForm)}>
-            {zeigeForm ? "Abbrechen" : "Neues Teil"}
-          </button>
-          <button onClick={() => supabase.auth.signOut()}>Abmelden</button>
-        </div>
+        <h1>Lager</h1>
+        <button className="primary" onClick={() => setZeigeForm(!zeigeForm)}>
+          {zeigeForm ? "Abbrechen" : "Neues Teil"}
+        </button>
       </div>
 
       {zeigeForm && (

@@ -22,6 +22,31 @@ export type Teil = {
   bestand: number;
 };
 
+export type Fahrzeug = {
+  id: string;
+  kunde_id: string;
+  kennzeichen: string;
+  marke: string | null;
+  modell: string | null;
+  baujahr: number | null;
+  hsn: string | null;
+  tsn: string | null;
+  fin: string | null;
+  tuev_faellig: string | null;
+  notiz: string | null;
+};
+
+export type Kunde = {
+  id: string;
+  name: string;
+  firma: string | null;
+  adresse: string | null;
+  telefon: string | null;
+  email: string | null;
+  notiz: string | null;
+  fahrzeuge: Fahrzeug[];
+};
+
 export type Bewegung = {
   id: string;
   menge: number;

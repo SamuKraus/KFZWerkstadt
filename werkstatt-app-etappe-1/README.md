@@ -1,4 +1,4 @@
-# Werkstatt-App, Etappe 1: Lager
+# Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge)
 
 Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft im Browser (Laptop, iPad, Handy).
 
@@ -11,6 +11,18 @@ Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft i
 - Warnung, wenn der Bestand beim Mindestbestand oder darunter liegt
 - Suche und Filter "niedriger Bestand"
 - Verlauf pro Teil (letzte 20 Buchungen)
+
+## Etappe 2: Kunden und Fahrzeuge
+
+- Kunden anlegen und bearbeiten (Name, Firma, Adresse, Telefon, E-Mail, Notiz)
+- Mehrere Fahrzeuge pro Kunde: Kennzeichen, Marke, Modell, Baujahr, HSN, TSN, Fahrgestellnummer, TÜV-Termin
+- Prüfung der Eingaben (HSN 4 Zeichen, TSN 3 Zeichen, FIN 17 Zeichen ohne I, O, Q)
+- Hinweis "TÜV bald fällig" (bis 2 Monate vorher) und "überfällig", dazu ein Filter dafür
+- Suche über Name, Kennzeichen, Telefon, Marke und mehr
+
+**Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe2.sql` einfügen und auf **Run** klicken. Ohne diesen Schritt zeigt die Seite "Kunden konnten nicht geladen werden".
+
+Kunden und Fahrzeuge lassen sich bewusst nicht löschen, weil spätere Aufträge und Rechnungen darauf verweisen.
 
 ## Einrichtung (einmalig, ca. 20 Minuten)
 
@@ -29,7 +41,7 @@ Voraussetzung: Node.js 20 oder neuer ist installiert.
 
 ```bash
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # oder die Datei von Hand anlegen
 ```
 
 In `.env.local` die beiden Werte aus Supabase eintragen. Dann:
@@ -55,4 +67,4 @@ Beim kostenlosen Supabase-Tarif gibt es **keine** automatischen Sicherungen, die
 
 ## Nächste Etappe
 
-Kunden und Fahrzeuge (mit HSN/TSN und TÜV-Termin).
+Aufträge und Arbeitszeit.

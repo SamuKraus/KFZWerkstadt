@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, konfiguriert } from "@/lib/supabase";
 import Login from "@/components/Login";
-import Lager from "@/components/Lager";
+import Shell from "@/components/Shell";
 
 export default function Home() {
   const [session, setSession] = useState<Session | null>(null);
@@ -44,5 +44,5 @@ export default function Home() {
 
   if (!session) return <Login />;
 
-  return <Lager email={session.user.email ?? ""} />;
+  return <Shell session={session} />;
 }
