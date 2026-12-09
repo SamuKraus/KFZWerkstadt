@@ -45,3 +45,8 @@ create policy "fahrzeuge nur angemeldet" on public.fahrzeuge
 
 -- Kunden und Fahrzeuge werden bewusst nicht gelöscht, weil spätere Aufträge
 -- und Rechnungen darauf verweisen. Sie bleiben erhalten.
+
+-- Zugriffsrechte: Ohne diese Zeilen bekommt die App den Fehler 403.
+revoke all on public.kunden, public.fahrzeuge from anon, authenticated;
+grant select, insert, update on public.kunden to authenticated;
+grant select, insert, update on public.fahrzeuge to authenticated;
