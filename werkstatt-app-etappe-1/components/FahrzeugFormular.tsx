@@ -24,6 +24,8 @@ export default function FahrzeugFormular({
     tsn: initial?.tsn ?? "",
     fin: initial?.fin ?? "",
     tuev: datumZuMonat(initial?.tuev_faellig ?? null),
+    reifen_sommer: initial?.reifen_sommer ?? "",
+    reifen_winter: initial?.reifen_winter ?? "",
     notiz: initial?.notiz ?? "",
   });
   const [fehler, setFehler] = useState("");
@@ -49,6 +51,8 @@ export default function FahrzeugFormular({
       tsn: f.tsn.trim().toUpperCase() || null,
       fin: f.fin.trim().toUpperCase() || null,
       tuev_faellig: monatZuDatum(f.tuev),
+      reifen_sommer: f.reifen_sommer.trim() || null,
+      reifen_winter: f.reifen_winter.trim() || null,
       notiz: f.notiz.trim() || null,
     };
 
@@ -96,6 +100,14 @@ export default function FahrzeugFormular({
         <div>
           <label htmlFor={`f-tuev-${kundeId}`}>TÜV fällig (Monat und Jahr)</label>
           <input id={`f-tuev-${kundeId}`} type="month" {...feld("tuev")} />
+        </div>
+        <div>
+          <label htmlFor={`f-rs-${kundeId}`}>Sommerreifen (Größe)</label>
+          <input id={`f-rs-${kundeId}`} maxLength={60} placeholder="z. B. 205/55 R16 91V" {...feld("reifen_sommer")} />
+        </div>
+        <div>
+          <label htmlFor={`f-rw-${kundeId}`}>Winterreifen (Größe)</label>
+          <input id={`f-rw-${kundeId}`} maxLength={60} placeholder="z. B. 205/55 R16 91H" {...feld("reifen_winter")} />
         </div>
         <div style={{ gridColumn: "1 / -1" }}>
           <label htmlFor={`f-notiz-${kundeId}`}>Notiz</label>

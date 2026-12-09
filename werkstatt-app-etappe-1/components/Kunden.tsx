@@ -41,7 +41,7 @@ export default function Kunden() {
       if (!s) return true;
       const text = [
         k.name, k.firma, k.telefon, k.email, k.adresse,
-        ...k.fahrzeuge.flatMap((f) => [f.kennzeichen, f.marke, f.modell, f.fin]),
+        ...k.fahrzeuge.flatMap((f) => [f.kennzeichen, f.marke, f.modell, f.fin, f.reifen_sommer, f.reifen_winter]),
       ]
         .filter(Boolean)
         .join(" ")
@@ -80,7 +80,7 @@ export default function Kunden() {
             <label htmlFor="k-suche">Suchen</label>
             <input
               id="k-suche"
-              placeholder="Name, Kennzeichen, Telefon, Marke …"
+              placeholder="Name, Kennzeichen, Telefon, Marke, Reifengröße …"
               value={suche}
               onChange={(e) => setSuche(e.target.value)}
             />

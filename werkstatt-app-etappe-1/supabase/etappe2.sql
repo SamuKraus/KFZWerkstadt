@@ -50,3 +50,7 @@ create policy "fahrzeuge nur angemeldet" on public.fahrzeuge
 revoke all on public.kunden, public.fahrzeuge from anon, authenticated;
 grant select, insert, update on public.kunden to authenticated;
 grant select, insert, update on public.fahrzeuge to authenticated;
+
+-- Reifengrößen (Sommer und Winter) pro Fahrzeug
+alter table public.fahrzeuge add column if not exists reifen_sommer text check (reifen_sommer is null or char_length(reifen_sommer) <= 60);
+alter table public.fahrzeuge add column if not exists reifen_winter text check (reifen_winter is null or char_length(reifen_winter) <= 60);
