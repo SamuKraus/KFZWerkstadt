@@ -76,6 +76,13 @@ export default function KundeKarte({ kunde, onChange }: { kunde: Kunde; onChange
                     {(fz.hsn || fz.tsn) && fz.fin ? " · " : ""}
                     {fz.fin ? `FIN ${fz.fin}` : ""}
                   </div>
+                  {(fz.reifen_sommer || fz.reifen_winter) && (
+                    <div className="muted">
+                      {fz.reifen_sommer ? `Sommer: ${fz.reifen_sommer}` : ""}
+                      {fz.reifen_sommer && fz.reifen_winter ? " · " : ""}
+                      {fz.reifen_winter ? `Winter: ${fz.reifen_winter}` : ""}
+                    </div>
+                  )}
                   {fz.notiz && <div className="muted">{fz.notiz}</div>}
                 </div>
                 <div style={{ textAlign: "right" }}>

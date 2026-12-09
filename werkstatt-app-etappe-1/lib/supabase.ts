@@ -33,6 +33,8 @@ export type Fahrzeug = {
   tsn: string | null;
   fin: string | null;
   tuev_faellig: string | null;
+  reifen_sommer: string | null;
+  reifen_winter: string | null;
   notiz: string | null;
 };
 

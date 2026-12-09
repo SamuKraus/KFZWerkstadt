@@ -54,3 +54,10 @@ create policy "lagerbewegungen anlegen" on public.lagerbewegungen
 
 -- Bewegungen werden nicht verändert oder gelöscht (Nachvollziehbarkeit).
 -- Fehler korrigiert man mit einer Gegenbuchung.
+
+-- Zugriffsrechte: Ohne diese Zeilen bekommt die App den Fehler 403.
+-- Nicht angemeldete Besucher bekommen nichts, angemeldete nur das Nötige (kein Löschen).
+revoke all on public.teile, public.lagerbewegungen, public.teile_mit_bestand from anon, authenticated;
+grant select, insert, update on public.teile to authenticated;
+grant select, insert on public.lagerbewegungen to authenticated;
+grant select on public.teile_mit_bestand to authenticated;

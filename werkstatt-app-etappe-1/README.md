@@ -15,7 +15,7 @@ Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft i
 ## Etappe 2: Kunden und Fahrzeuge
 
 - Kunden anlegen und bearbeiten (Name, Firma, Adresse, Telefon, E-Mail, Notiz)
-- Mehrere Fahrzeuge pro Kunde: Kennzeichen, Marke, Modell, Baujahr, HSN, TSN, Fahrgestellnummer, TÜV-Termin
+- Mehrere Fahrzeuge pro Kunde: Kennzeichen, Marke, Modell, Baujahr, HSN, TSN, Fahrgestellnummer, TÜV-Termin, Reifengrößen (Sommer und Winter)
 - Prüfung der Eingaben (HSN 4 Zeichen, TSN 3 Zeichen, FIN 17 Zeichen ohne I, O, Q)
 - Hinweis "TÜV bald fällig" (bis 2 Monate vorher) und "überfällig", dazu ein Filter dafür
 - Suche über Name, Kennzeichen, Telefon, Marke und mehr

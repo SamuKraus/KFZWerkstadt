@@ -45,3 +45,12 @@ create policy "fahrzeuge nur angemeldet" on public.fahrzeuge
 
 -- Kunden und Fahrzeuge werden bewusst nicht gelöscht, weil spätere Aufträge
 -- und Rechnungen darauf verweisen. Sie bleiben erhalten.
+
+-- Zugriffsrechte: Ohne diese Zeilen bekommt die App den Fehler 403.
+revoke all on public.kunden, public.fahrzeuge from anon, authenticated;
+grant select, insert, update on public.kunden to authenticated;
+grant select, insert, update on public.fahrzeuge to authenticated;
+
+-- Reifengrößen (Sommer und Winter) pro Fahrzeug
+alter table public.fahrzeuge add column if not exists reifen_sommer text check (reifen_sommer is null or char_length(reifen_sommer) <= 60);
+alter table public.fahrzeuge add column if not exists reifen_winter text check (reifen_winter is null or char_length(reifen_winter) <= 60);
