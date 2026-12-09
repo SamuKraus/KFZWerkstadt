@@ -1,4 +1,4 @@
-# HEK-Autoservice – Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge)
+# HEK-Autoservice – Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge, Etappe 4: Bestellungen)
 
 Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft im Browser (Laptop, iPad, Handy).
 
@@ -35,6 +35,17 @@ Fahrzeuge lassen sich in der Kundenansicht über "Ansehen" in allen Details anze
 - Kunden und Fahrzeuge mit Aufträgen lassen sich nicht mehr löschen.
 
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe3.sql` einfügen und auf **Run** klicken.
+
+## Etappe 4: Bestellungen
+
+- Neuer Reiter "Bestellungen": Händler (freier Text, optional mit Shop-Link und eigener Bestellnummer des Händlers) und Positionen eintragen
+- Eine Position ist entweder ein **Teil aus dem Lager** (Nachbestellung) oder ein **neues Teil**, das noch nicht im Lager angelegt ist. Zusätzlich kann sie **für einen Auftrag** bestimmt sein.
+- Status: Wird gesammelt, Bestellt (mit erwartetem Lieferdatum), Geliefert, Storniert
+- **Lieferung buchen** ("Als geliefert markieren") erledigt alles in einem Schritt: Lagerteile werden aufgestockt, neue Teile im Lager angelegt, Auftragsteile gleich dem Auftrag zugeordnet (und dort aus dem Lager abgezogen). Geht etwas schief, wird nichts gebucht. Der Einkaufspreis des Teils wird auf den Preis der Bestellung aktualisiert.
+- Gelieferte Bestellungen lassen sich nicht mehr ändern oder löschen.
+- **Bestellvorschläge**: Teile am oder unter dem Mindestbestand werden vorgeschlagen (Menge bis zum doppelten Mindestbestand, schon Bestelltes wird abgezogen). Jeder Vorschlag lässt sich anpassen, zu einer Bestellung hinzufügen oder **ignorieren**. Ein ignorierter Vorschlag kommt erst wieder, wenn der Bestand weiter sinkt, oder über "Ignorierte anzeigen".
+
+**Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe4.sql` einfügen und auf **Run** klicken.
 
 ## Marke
 

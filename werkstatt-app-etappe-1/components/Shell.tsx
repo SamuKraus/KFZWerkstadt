@@ -6,10 +6,11 @@ import { supabase } from "@/lib/supabase";
 import Lager from "@/components/Lager";
 import Kunden from "@/components/Kunden";
 import Auftraege from "@/components/Auftraege";
+import Bestellungen from "@/components/Bestellungen";
 import ThemeToggle from "@/components/ThemeToggle";
 import Logo from "@/components/Logo";
 
-type Seite = "auftraege" | "lager" | "kunden";
+type Seite = "auftraege" | "bestellungen" | "lager" | "kunden";
 
 export default function Shell({ session }: { session: Session }) {
   const [seite, setSeite] = useState<Seite>("auftraege");
@@ -44,6 +45,14 @@ export default function Shell({ session }: { session: Session }) {
         </button>
         <button
           role="tab"
+          aria-selected={seite === "bestellungen"}
+          className={seite === "bestellungen" ? "tab aktiv" : "tab"}
+          onClick={() => setSeite("bestellungen")}
+        >
+          Bestellungen
+        </button>
+        <button
+          role="tab"
           aria-selected={seite === "lager"}
           className={seite === "lager" ? "tab aktiv" : "tab"}
           onClick={() => setSeite("lager")}
@@ -52,7 +61,7 @@ export default function Shell({ session }: { session: Session }) {
         </button>
       </div>
 
-      {seite === "auftraege" ? <Auftraege /> : seite === "lager" ? <Lager /> : <Kunden />}
+      {seite === "auftraege" ? <Auftraege /> : seite === "bestellungen" ? <Bestellungen /> : seite === "lager" ? <Lager /> : <Kunden />}
     </div>
   );
 }
