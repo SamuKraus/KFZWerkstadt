@@ -49,6 +49,29 @@ export type Kunde = {
   fahrzeuge: Fahrzeug[];
 };
 
+export type AuftragTeil = {
+  id: string;
+  auftrag_id: string;
+  teil_id: string | null;
+  aus_lager: boolean;
+  bezeichnung: string;
+  artikelnummer: string | null;
+  menge: number;
+  einkaufspreis: number;
+};
+
+export type Auftrag = {
+  id: string;
+  nummer: number;
+  kunde_id: string;
+  fahrzeug_id: string | null;
+  beschreibung: string;
+  km_stand: number | null;
+  status: string;
+  erstellt_am: string;
+  auftrag_teile: AuftragTeil[];
+};
+
 export type Bewegung = {
   id: string;
   menge: number;

@@ -1,4 +1,4 @@
-# Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge)
+# Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge)
 
 Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft im Browser (Laptop, iPad, Handy).
 
@@ -24,6 +24,17 @@ Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft i
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe2.sql` einfügen und auf **Run** klicken. Ohne diesen Schritt zeigt die Seite "Kunden konnten nicht geladen werden".
 
 Fahrzeuge lassen sich in der Kundenansicht über "Ansehen" in allen Details anzeigen. Teile, Kunden und Fahrzeuge können nach einer Sicherheitsabfrage gelöscht werden. Beim Kunden gehen dabei seine Fahrzeuge mit, beim Teil seine Buchungen. Einzelne Lagerbuchungen bleiben unveränderlich.
+
+## Etappe 3: Aufträge
+
+- Neuer Reiter "Aufträge": Auftrag für einen Kunden anlegen, Fahrzeug des Kunden auswählen, eintragen was gemacht werden muss, Kilometerstand
+- Teile hinzufügen: aus dem Lager oder als "anderes Teil" (extra gekauft, mit Einkaufspreis)
+- Teile aus dem Lager werden **sofort abgezogen**. Entfernt man sie wieder oder löscht den Auftrag, gehen sie zurück ins Lager. Mehr als vorrätig lässt sich nicht hinzufügen.
+- Status: Offen, In Arbeit, Abgeschlossen, Bezahlt
+- Materialkosten (Einkauf) pro Auftrag. Aufschlag, Arbeitszeit und Preise folgen in der nächsten Etappe.
+- Kunden und Fahrzeuge mit Aufträgen lassen sich nicht mehr löschen.
+
+**Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe3.sql` einfügen und auf **Run** klicken.
 
 ## Einrichtung (einmalig, ca. 20 Minuten)
 
