@@ -19,6 +19,7 @@ Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft i
 - Prüfung der Eingaben (HSN 4 Zeichen, TSN 3 Zeichen, FIN 17 Zeichen ohne I, O, Q)
 - Hinweis "TÜV bald fällig" (bis 2 Monate vorher) und "überfällig", dazu ein Filter dafür
 - Suche über Name, Kennzeichen, Telefon, Marke und mehr
+- Darstellung Hell, Dunkel oder Automatisch (oben rechts bzw. auf der Anmeldeseite), die Wahl wird im Browser gemerkt
 
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe2.sql` einfügen und auf **Run** klicken. Ohne diesen Schritt zeigt die Seite "Kunden konnten nicht geladen werden".
 
