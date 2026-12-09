@@ -23,7 +23,8 @@ export default function FahrzeugFormular({
     hsn: initial?.hsn ?? "",
     tsn: initial?.tsn ?? "",
     fin: initial?.fin ?? "",
-    tuev: datumZuMonat(initial?.tuev_faellig ?? null),
+    tuev_monat: datumZuMonat(initial?.tuev_faellig ?? null).slice(5, 7),
+    tuev_jahr: datumZuMonat(initial?.tuev_faellig ?? null).slice(0, 4),
     reifen_sommer: initial?.reifen_sommer ?? "",
     reifen_winter: initial?.reifen_winter ?? "",
     notiz: initial?.notiz ?? "",
@@ -41,6 +42,15 @@ export default function FahrzeugFormular({
     const problem = pruefeFahrzeug(f);
     if (problem) return setFehler(problem);
 
+    const jahr = f.tuev_jahr.trim();
+    if (f.tuev_monat || jahr) {
+      if (!f.tuev_monat || !jahr) return setFehler("Beim TÜV bitte Monat und Jahr eintragen, oder beides leer lassen.");
+      const j = Number(jahr);
+      if (!/^\d{4}$/.test(jahr) || j < 2000 || j > 2100) {
+        return setFehler("Beim TÜV bitte das Jahr vierstellig eintragen, zum Beispiel 2027.");
+      }
+    }
+
     const daten = {
       kunde_id: kundeId,
       kennzeichen: f.kennzeichen.trim().toUpperCase(),
@@ -50,7 +60,7 @@ export default function FahrzeugFormular({
       hsn: f.hsn.trim().toUpperCase() || null,
       tsn: f.tsn.trim().toUpperCase() || null,
       fin: f.fin.trim().toUpperCase() || null,
-      tuev_faellig: monatZuDatum(f.tuev),
+      tuev_faellig: f.tuev_monat && jahr ? monatZuDatum(`${jahr}-${f.tuev_monat}`) : null,
       reifen_sommer: f.reifen_sommer.trim() || null,
       reifen_winter: f.reifen_winter.trim() || null,
       notiz: f.notiz.trim() || null,
@@ -98,8 +108,24 @@ export default function FahrzeugFormular({
           <input id={`f-fin-${kundeId}`} maxLength={17} autoCapitalize="characters" {...feld("fin")} />
         </div>
         <div>
-          <label htmlFor={`f-tuev-${kundeId}`}>TÜV fällig (Monat und Jahr)</label>
-          <input id={`f-tuev-${kundeId}`} type="month" {...feld("tuev")} />
+          <label htmlFor={`f-tuevm-${kundeId}`}>TÜV fällig (Monat und Jahr)</label>
+          <div className="row" style={{ flexWrap: "nowrap" }}>
+            <select id={`f-tuevm-${kundeId}`} value={f.tuev_monat} onChange={(e) => setF({ ...f, tuev_monat: e.target.value })} style={{ flex: 1 }}>
+              <option value="">Monat</option>
+              {["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"].map((n, i) => (
+                <option key={n} value={String(i + 1).padStart(2, "0")}>{String(i + 1).padStart(2, "0")} {n}</option>
+              ))}
+            </select>
+            <input
+              aria-label="TÜV Jahr"
+              inputMode="numeric"
+              maxLength={4}
+              placeholder="Jahr"
+              value={f.tuev_jahr}
+              onChange={(e) => setF({ ...f, tuev_jahr: e.target.value.replace(/\D/g, "") })}
+              style={{ flex: 1 }}
+            />
+          </div>
         </div>
         <div>
           <label htmlFor={`f-rs-${kundeId}`}>Sommerreifen (Größe)</label>
