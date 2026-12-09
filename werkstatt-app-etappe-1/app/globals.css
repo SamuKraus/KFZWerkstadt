@@ -92,3 +92,12 @@ a { color: var(--accent); }
 .badge.rot { background: #fee4e2; color: var(--danger); }
 .badge.ok { background: #dcfae6; color: var(--ok); }
 .kennzeichen { font-weight: 600; letter-spacing: 0.5px; }
+
+button.danger { border-color: #f4b8b3; color: var(--danger); }
+button.danger:hover { background: #fee4e2; }
+.warnbox {
+  border: 1px solid #f4b8b3; background: #fff5f4; border-radius: 8px; padding: 12px;
+}
+dl.details { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: 15px; }
+dl.details dt { color: var(--muted); }
+dl.details dd { margin: 0; word-break: break-word; }

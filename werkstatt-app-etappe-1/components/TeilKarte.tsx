@@ -14,6 +14,8 @@ export default function TeilKarte({ teil, onChange }: { teil: Teil; onChange: ()
   const [fehler, setFehler] = useState("");
   const [busy, setBusy] = useState(false);
   const [verlauf, setVerlauf] = useState<Bewegung[] | null>(null);
+  const [loeschInfo, setLoeschInfo] = useState<null | { buchungen: number }>(null);
+  const [loeschFehler, setLoeschFehler] = useState("");
 
   const niedrig = teil.mindestbestand > 0 && teil.bestand <= teil.mindestbestand;
   const link = teil.bezugsquelle_link ? sichererLink(teil.bezugsquelle_link) : null;
@@ -38,6 +40,26 @@ export default function TeilKarte({ teil, onChange }: { teil: Teil; onChange: ()
     setMenge("1");
     setGrund("");
     if (verlauf) ladeVerlauf();
+    onChange();
+  }
+
+  async function loeschenFragen() {
+    setLoeschFehler("");
+    const { count } = await supabase
+      .from("lagerbewegungen")
+      .select("id", { count: "exact", head: true })
+      .eq("teil_id", teil.id);
+    setLoeschInfo({ buchungen: count ?? 0 });
+  }
+
+  async function endgueltigLoeschen() {
+    setBusy(true);
+    setLoeschFehler("");
+    const { data, error } = await supabase.from("teile").delete().eq("id", teil.id).select("id");
+    setBusy(false);
+    if (error || !data || data.length === 0) {
+      return setLoeschFehler("Löschen hat nicht geklappt. Bitte nochmal versuchen.");
+    }
     onChange();
   }
 
@@ -90,7 +112,25 @@ export default function TeilKarte({ teil, onChange }: { teil: Teil; onChange: ()
         <button onClick={() => setModus(modus === "zugang" ? null : "zugang")}>+ Zugang</button>
         <button onClick={() => setModus(modus === "abgang" ? null : "abgang")}>− Abgang</button>
         <button onClick={verlaufUmschalten}>{verlauf ? "Verlauf zu" : "Verlauf"}</button>
+        {!loeschInfo && <button className="danger" onClick={loeschenFragen}>Löschen</button>}
       </div>
+
+      {loeschInfo && (
+        <div className="warnbox" style={{ marginTop: 12 }}>
+          <div>
+            Teil <strong>{teil.bezeichnung}</strong> wirklich löschen? Der Bestand ({teil.bestand}) und{" "}
+            {loeschInfo.buchungen === 1 ? "die 1 Buchung" : `alle ${loeschInfo.buchungen} Buchungen`} dieses Teils
+            werden mit gelöscht. Das lässt sich nicht rückgängig machen.
+          </div>
+          <div className="row" style={{ marginTop: 8 }}>
+            <button className="danger" disabled={busy} onClick={endgueltigLoeschen}>
+              {busy ? "Löscht …" : "Ja, endgültig löschen"}
+            </button>
+            <button onClick={() => setLoeschInfo(null)}>Abbrechen</button>
+          </div>
+          {loeschFehler && <p className="error">{loeschFehler}</p>}
+        </div>
+      )}
 
       {modus && (
         <form onSubmit={buchen} style={{ marginTop: 12 }}>

@@ -15,7 +15,7 @@ create table if not exists public.teile (
 
 create table if not exists public.lagerbewegungen (
   id uuid primary key default gen_random_uuid(),
-  teil_id uuid not null references public.teile(id) on delete restrict,
+  teil_id uuid not null references public.teile(id) on delete cascade,
   -- positiv = Zugang, negativ = Abgang
   menge integer not null check (menge <> 0),
   grund text,
@@ -52,12 +52,13 @@ drop policy if exists "lagerbewegungen anlegen" on public.lagerbewegungen;
 create policy "lagerbewegungen anlegen" on public.lagerbewegungen
   for insert to authenticated with check (true);
 
--- Bewegungen werden nicht verändert oder gelöscht (Nachvollziehbarkeit).
--- Fehler korrigiert man mit einer Gegenbuchung.
+-- Einzelne Bewegungen werden nicht verändert oder gelöscht (Nachvollziehbarkeit).
+-- Fehler korrigiert man mit einer Gegenbuchung. Nur beim Löschen eines ganzen Teils
+-- werden seine Bewegungen mitgelöscht.
 
 -- Zugriffsrechte: Ohne diese Zeilen bekommt die App den Fehler 403.
 -- Nicht angemeldete Besucher bekommen nichts, angemeldete nur das Nötige (kein Löschen).
 revoke all on public.teile, public.lagerbewegungen, public.teile_mit_bestand from anon, authenticated;
-grant select, insert, update on public.teile to authenticated;
+grant select, insert, update, delete on public.teile to authenticated;
 grant select, insert on public.lagerbewegungen to authenticated;
 grant select on public.teile_mit_bestand to authenticated;

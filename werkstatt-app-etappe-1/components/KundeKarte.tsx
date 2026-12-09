@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import type { Kunde } from "@/lib/supabase";
-import { tuevAnzeige, tuevStatus } from "@/lib/fahrzeug";
+import { supabase, type Kunde } from "@/lib/supabase";
 import KundeFormular from "@/components/KundeFormular";
 import FahrzeugFormular from "@/components/FahrzeugFormular";
+import FahrzeugKarte from "@/components/FahrzeugKarte";
 
 export default function KundeKarte({ kunde, onChange }: { kunde: Kunde; onChange: () => void }) {
   const [bearbeiteKunde, setBearbeiteKunde] = useState(false);
   const [neuesFahrzeug, setNeuesFahrzeug] = useState(false);
-  const [bearbeiteFahrzeug, setBearbeiteFahrzeug] = useState<string | null>(null);
+  const [loeschen, setLoeschen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fehler, setFehler] = useState("");
 
   if (bearbeiteKunde) {
     return (
@@ -24,7 +26,19 @@ export default function KundeKarte({ kunde, onChange }: { kunde: Kunde; onChange
     );
   }
 
+  async function endgueltigLoeschen() {
+    setBusy(true);
+    setFehler("");
+    const { data, error } = await supabase.from("kunden").delete().eq("id", kunde.id).select("id");
+    setBusy(false);
+    if (error || !data || data.length === 0) {
+      return setFehler("Löschen hat nicht geklappt. Vielleicht hängen schon Aufträge an diesem Kunden.");
+    }
+    onChange();
+  }
+
   const tel = kunde.telefon ? kunde.telefon.replace(/[^\d+]/g, "") : "";
+  const anzahl = kunde.fahrzeuge.length;
 
   return (
     <div className="card">
@@ -40,68 +54,38 @@ export default function KundeKarte({ kunde, onChange }: { kunde: Kunde; onChange
           </div>
           {kunde.notiz && <div className="muted">{kunde.notiz}</div>}
         </div>
-        <button onClick={() => setBearbeiteKunde(true)}>Bearbeiten</button>
+        <div className="row">
+          <button onClick={() => setBearbeiteKunde(true)}>Bearbeiten</button>
+          {!loeschen && <button className="danger" onClick={() => setLoeschen(true)}>Löschen</button>}
+        </div>
       </div>
 
-      {kunde.fahrzeuge.length === 0 && !neuesFahrzeug && (
+      {loeschen && (
+        <div className="warnbox" style={{ marginTop: 12 }}>
+          <div>
+            Kunde <strong>{kunde.name}</strong> wirklich löschen?
+            {anzahl > 0 && ` ${anzahl === 1 ? "Das 1 Fahrzeug" : `Die ${anzahl} Fahrzeuge`} dieses Kunden ${anzahl === 1 ? "wird" : "werden"} mit gelöscht.`}{" "}
+            Das lässt sich nicht rückgängig machen.
+          </div>
+          <div className="row" style={{ marginTop: 8 }}>
+            <button className="danger" disabled={busy} onClick={endgueltigLoeschen}>
+              {busy ? "Löscht …" : "Ja, endgültig löschen"}
+            </button>
+            <button onClick={() => setLoeschen(false)}>Abbrechen</button>
+          </div>
+        </div>
+      )}
+      {fehler && <p className="error">{fehler}</p>}
+
+      {anzahl === 0 && !neuesFahrzeug && (
         <div className="muted" style={{ marginTop: 12 }}>Noch kein Fahrzeug.</div>
       )}
 
       {[...kunde.fahrzeuge]
         .sort((a, b) => a.kennzeichen.localeCompare(b.kennzeichen))
-        .map((fz) =>
-          bearbeiteFahrzeug === fz.id ? (
-            <FahrzeugFormular
-              key={fz.id}
-              kundeId={kunde.id}
-              initial={fz}
-              onAbbrechen={() => setBearbeiteFahrzeug(null)}
-              onFertig={() => {
-                setBearbeiteFahrzeug(null);
-                onChange();
-              }}
-            />
-          ) : (
-            <div className="fahrzeug" key={fz.id}>
-              <div className="spread">
-                <div>
-                  <span className="kennzeichen">{fz.kennzeichen}</span>
-                  <span className="muted">
-                    {" "}
-                    {[fz.marke, fz.modell].filter(Boolean).join(" ")}
-                    {fz.baujahr ? ` (${fz.baujahr})` : ""}
-                  </span>
-                  <div className="muted">
-                    {fz.hsn || fz.tsn ? `HSN/TSN ${fz.hsn ?? "–"}/${fz.tsn ?? "–"}` : ""}
-                    {(fz.hsn || fz.tsn) && fz.fin ? " · " : ""}
-                    {fz.fin ? `FIN ${fz.fin}` : ""}
-                  </div>
-                  {(fz.reifen_sommer || fz.reifen_winter) && (
-                    <div className="muted">
-                      {fz.reifen_sommer ? `Sommer: ${fz.reifen_sommer}` : ""}
-                      {fz.reifen_sommer && fz.reifen_winter ? " · " : ""}
-                      {fz.reifen_winter ? `Winter: ${fz.reifen_winter}` : ""}
-                    </div>
-                  )}
-                  {fz.notiz && <div className="muted">{fz.notiz}</div>}
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  {(() => {
-                    const s = tuevStatus(fz.tuev_faellig);
-                    if (s === "keiner") return <span className="muted">TÜV nicht eingetragen</span>;
-                    const text = `TÜV ${tuevAnzeige(fz.tuev_faellig)}`;
-                    if (s === "ueberfaellig") return <span className="badge rot">{text} überfällig</span>;
-                    if (s === "bald") return <span className="badge warn">{text} bald fällig</span>;
-                    return <span className="badge ok">{text}</span>;
-                  })()}
-                  <div style={{ marginTop: 8 }}>
-                    <button onClick={() => setBearbeiteFahrzeug(fz.id)}>Bearbeiten</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )
-        )}
+        .map((fz) => (
+          <FahrzeugKarte key={fz.id} fz={fz} kundeId={kunde.id} onChange={onChange} />
+        ))}
 
       {neuesFahrzeug ? (
         <FahrzeugFormular

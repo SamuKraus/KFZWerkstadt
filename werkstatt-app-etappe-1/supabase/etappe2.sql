@@ -15,7 +15,7 @@ create table if not exists public.kunden (
 
 create table if not exists public.fahrzeuge (
   id uuid primary key default gen_random_uuid(),
-  kunde_id uuid not null references public.kunden(id) on delete restrict,
+  kunde_id uuid not null references public.kunden(id) on delete cascade,
   kennzeichen text not null,
   marke text,
   modell text,
@@ -43,13 +43,13 @@ drop policy if exists "fahrzeuge nur angemeldet" on public.fahrzeuge;
 create policy "fahrzeuge nur angemeldet" on public.fahrzeuge
   for all to authenticated using (true) with check (true);
 
--- Kunden und Fahrzeuge werden bewusst nicht gelöscht, weil spätere Aufträge
--- und Rechnungen darauf verweisen. Sie bleiben erhalten.
+-- Löschen: Beim Löschen eines Kunden werden seine Fahrzeuge mitgelöscht (siehe unten).
+-- Sobald es Aufträge und Rechnungen gibt, verhindern diese das Löschen von Kunden/Fahrzeugen.
 
 -- Zugriffsrechte: Ohne diese Zeilen bekommt die App den Fehler 403.
 revoke all on public.kunden, public.fahrzeuge from anon, authenticated;
-grant select, insert, update on public.kunden to authenticated;
-grant select, insert, update on public.fahrzeuge to authenticated;
+grant select, insert, update, delete on public.kunden to authenticated;
+grant select, insert, update, delete on public.fahrzeuge to authenticated;
 
 -- Reifengrößen (Sommer und Winter) pro Fahrzeug
 alter table public.fahrzeuge add column if not exists reifen_sommer text check (reifen_sommer is null or char_length(reifen_sommer) <= 60);

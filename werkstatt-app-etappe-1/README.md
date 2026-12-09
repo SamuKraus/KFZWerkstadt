@@ -22,7 +22,7 @@ Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft i
 
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe2.sql` einfügen und auf **Run** klicken. Ohne diesen Schritt zeigt die Seite "Kunden konnten nicht geladen werden".
 
-Kunden und Fahrzeuge lassen sich bewusst nicht löschen, weil spätere Aufträge und Rechnungen darauf verweisen.
+Fahrzeuge lassen sich in der Kundenansicht über "Ansehen" in allen Details anzeigen. Teile, Kunden und Fahrzeuge können nach einer Sicherheitsabfrage gelöscht werden. Beim Kunden gehen dabei seine Fahrzeuge mit, beim Teil seine Buchungen. Einzelne Lagerbuchungen bleiben unveränderlich.
 
 ## Einrichtung (einmalig, ca. 20 Minuten)
 
@@ -63,7 +63,8 @@ Beim kostenlosen Supabase-Tarif gibt es **keine** automatischen Sicherungen, die
 ## Wichtig für später
 
 - Der "anon key" darf öffentlich im Browser sein. Geschützt sind die Daten durch die Anmeldung und die Zugriffsregeln in `schema.sql`. Den "service_role key" niemals in die App oder ins Repository legen.
-- Lagerbewegungen werden nie gelöscht oder geändert. Ein Fehler wird mit einer Gegenbuchung korrigiert.
+- Einzelne Lagerbewegungen werden nie geändert oder gelöscht. Ein Fehler wird mit einer Gegenbuchung korrigiert.
+- Rechnungen müssen in Deutschland 8 Jahre aufbewahrt werden. Sobald es Rechnungen gibt, wird das Löschen von Kunden mit Rechnungen gesperrt.
 
 ## Nächste Etappe
 
