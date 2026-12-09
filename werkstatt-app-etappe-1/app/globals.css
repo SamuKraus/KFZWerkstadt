@@ -77,3 +77,18 @@ table.hist td, table.hist th { padding: 6px 4px; border-bottom: 1px solid var(--
 .minus { color: var(--danger); }
 
 a { color: var(--accent); }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.tab {
+  border: none; border-bottom: 3px solid transparent; border-radius: 0;
+  background: transparent; padding: 10px 12px; color: var(--muted);
+}
+.tab.aktiv { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+
+.fahrzeug {
+  border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 8px;
+  background: #fafbfc;
+}
+.badge.rot { background: #fee4e2; color: var(--danger); }
+.badge.ok { background: #dcfae6; color: var(--ok); }
+.kennzeichen { font-weight: 600; letter-spacing: 0.5px; }
