@@ -4,6 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { supabase, type Teil } from "@/lib/supabase";
 import { parseBetrag } from "@/lib/auftrag";
 import { sichererLink } from "@/lib/link";
+import { findeAehnliche, type Treffer } from "@/lib/teil";
 
 export type AuftragOption = { id: string; label: string };
 
@@ -31,6 +32,7 @@ export default function BestellPositionFormular({
   const [auftragId, setAuftragId] = useState("");
   const [fehler, setFehler] = useState("");
   const [busy, setBusy] = useState(false);
+  const [treffer, setTreffer] = useState<Treffer[]>([]);
 
   const gefiltert = useMemo(() => {
     const s = filter.trim().toLowerCase();
@@ -39,7 +41,7 @@ export default function BestellPositionFormular({
       .sort((a, b) => a.bezeichnung.localeCompare(b.bezeichnung));
   }, [teile, filter]);
 
-  async function speichern(e: FormEvent) {
+  async function speichern(e: FormEvent, trotzdem = false) {
     e.preventDefault();
     setFehler("");
     const m = parseInt(menge, 10);
@@ -60,6 +62,10 @@ export default function BestellPositionFormular({
       }
       const l = link.trim();
       if (l && !sichererLink(l)) return setFehler("Der Link muss mit https:// oder http:// beginnen.");
+      if (!trotzdem) {
+        const gefunden = findeAehnliche(teile, bezeichnung, artikelnr);
+        if (gefunden.length > 0) return setTreffer(gefunden);
+      }
       zeile = { ...basis, bezeichnung: bezeichnung.trim(), artikelnummer: artikelnr.trim() || null, einkaufspreis: p, link: l || null };
     }
     setBusy(true);
@@ -74,7 +80,7 @@ export default function BestellPositionFormular({
     <form onSubmit={speichern} style={{ marginTop: 12 }} className="fahrzeug">
       <div style={{ fontWeight: 600, marginBottom: 8 }}>Position hinzufügen</div>
       <div className="row">
-        <button type="button" className={modus === "lager" ? "primary" : ""} onClick={() => setModus("lager")}>
+        <button type="button" className={modus === "lager" ? "primary" : ""} onClick={() => { setModus("lager"); setTreffer([]); }}>
           Teil aus dem Lager nachbestellen
         </button>
         <button type="button" className={modus === "neu" ? "primary" : ""} onClick={() => setModus("neu")}>
@@ -107,7 +113,7 @@ export default function BestellPositionFormular({
         <div className="grid" style={{ marginTop: 8 }}>
           <div style={{ gridColumn: "1 / -1" }}>
             <label htmlFor={`bn-b-${k}`}>Bezeichnung *</label>
-            <input id={`bn-b-${k}`} value={bezeichnung} onChange={(e) => setBezeichnung(e.target.value)} />
+            <input id={`bn-b-${k}`} value={bezeichnung} onChange={(e) => { setBezeichnung(e.target.value); setTreffer([]); }} />
           </div>
           <div>
             <label htmlFor={`bn-m-${k}`}>Menge</label>
@@ -119,11 +125,45 @@ export default function BestellPositionFormular({
           </div>
           <div>
             <label htmlFor={`bn-a-${k}`}>Artikelnummer (optional)</label>
-            <input id={`bn-a-${k}`} value={artikelnr} onChange={(e) => setArtikelnr(e.target.value)} />
+            <input id={`bn-a-${k}`} value={artikelnr} onChange={(e) => { setArtikelnr(e.target.value); setTreffer([]); }} />
           </div>
           <div>
             <label htmlFor={`bn-l-${k}`}>Link zum Teil (optional)</label>
             <input id={`bn-l-${k}`} placeholder="https://…" value={link} onChange={(e) => setLink(e.target.value)} />
+          </div>
+        </div>
+      )}
+
+      {modus === "neu" && treffer.length > 0 && (
+        <div className="warnbox" style={{ marginTop: 12 }} role="alert">
+          <div>
+            <strong>Gibt es das Teil schon im Lager?</strong> Diese Teile sehen ähnlich aus:
+          </div>
+          {treffer.map(({ teil: t, grund }) => (
+            <div key={t.id} className="pos">
+              <div style={{ flex: "1 1 200px" }}>
+                <div>
+                  <strong>{t.bezeichnung}</strong>
+                  {t.artikelnummer && <span className="muted"> ({t.artikelnummer})</span>}
+                </div>
+                <div className="muted">{grund} · {t.bestand} auf Lager</div>
+              </div>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  setTeilId(t.id);
+                  setFilter("");
+                  setModus("lager");
+                  setTreffer([]);
+                }}
+              >
+                Dieses Teil nehmen
+              </button>
+            </div>
+          ))}
+          <div className="row" style={{ marginTop: 8 }}>
+            <button type="button" disabled={busy} onClick={(e) => speichern(e, true)}>Trotzdem als neues Teil anlegen</button>
           </div>
         </div>
       )}
