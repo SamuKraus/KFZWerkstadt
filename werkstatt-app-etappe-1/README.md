@@ -45,6 +45,8 @@ Fahrzeuge lassen sich in der Kundenansicht über "Ansehen" in allen Details anze
 - Gelieferte Bestellungen lassen sich nicht mehr ändern oder löschen.
 - **Bestellvorschläge**: Teile am oder unter dem Mindestbestand werden vorgeschlagen (Menge bis zum doppelten Mindestbestand, schon Bestelltes wird abgezogen). Jeder Vorschlag lässt sich anpassen, zu einer Bestellung hinzufügen oder **ignorieren**. Ein ignorierter Vorschlag kommt erst wieder, wenn der Bestand weiter sinkt, oder über "Ignorierte anzeigen".
 
+**Teile bearbeiten und Doppelte vermeiden:** Im Lager hat jedes Teil einen Knopf "Bearbeiten" (Bezeichnung, Artikelnummer, Einkaufspreis, Händler, Link, Mindestbestand, Notiz; der Bestand ändert sich nur über Zugang/Abgang, bestehende Aufträge behalten ihre alten Angaben). Wer ein neues Teil anlegt, in der Bestellung oder im Lager, bekommt eine Warnung, wenn es schon ein Teil mit gleicher Artikelnummer oder gleicher/ähnlicher Bezeichnung gibt. In der Bestellung lässt sich dann mit einem Klick das vorhandene Teil nehmen. "Trotzdem neu anlegen" bleibt möglich.
+
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe4.sql` einfügen und auf **Run** klicken.
 
 ## Marke

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { supabase, type Teil } from "@/lib/supabase";
 import TeilKarte from "@/components/TeilKarte";
 import { sichererLink } from "@/lib/link";
+import { findeAehnliche, type Treffer } from "@/lib/teil";
 
 const leer = {
   bezeichnung: "",
@@ -25,6 +26,7 @@ export default function Lager() {
   const [fehler, setFehler] = useState("");
   const [busy, setBusy] = useState(false);
   const [ladefehler, setLadefehler] = useState("");
+  const [treffer, setTreffer] = useState<Treffer[]>([]);
 
   const laden = useCallback(async () => {
     const { data, error } = await supabase
@@ -58,7 +60,7 @@ export default function Lager() {
 
   const anzahlWenig = teile.filter((t) => t.bestand <= t.mindestbestand && t.mindestbestand > 0).length;
 
-  async function anlegen(e: FormEvent) {
+  async function anlegen(e: FormEvent, trotzdem = false) {
     e.preventDefault();
     setFehler("");
 
@@ -74,6 +76,11 @@ export default function Lager() {
     if (form.bezugsquelle_link.trim()) {
       link = sichererLink(form.bezugsquelle_link);
       if (!link) return setFehler("Der Link sieht nicht richtig aus. Bitte die Adresse prüfen.");
+    }
+
+    if (!trotzdem) {
+      const gefunden = findeAehnliche(teile, form.bezeichnung, form.artikelnummer);
+      if (gefunden.length > 0) return setTreffer(gefunden);
     }
 
     setBusy(true);
@@ -105,6 +112,7 @@ export default function Lager() {
 
     setBusy(false);
     setForm(leer);
+    setTreffer([]);
     setZeigeForm(false);
     laden();
   }
@@ -112,7 +120,10 @@ export default function Lager() {
   function feld(name: keyof typeof leer) {
     return {
       value: form[name],
-      onChange: (e: { target: { value: string } }) => setForm({ ...form, [name]: e.target.value }),
+      onChange: (e: { target: { value: string } }) => {
+        setForm({ ...form, [name]: e.target.value });
+        setTreffer([]);
+      },
     };
   }
 
@@ -162,6 +173,26 @@ export default function Lager() {
               <textarea id="notiz" rows={2} {...feld("notiz")} />
             </div>
           </div>
+          {treffer.length > 0 && (
+            <div className="warnbox" style={{ marginTop: 12 }} role="alert">
+              <div>
+                <strong>Gibt es das Teil schon?</strong> Diese Teile im Lager sehen ähnlich aus:
+              </div>
+              {treffer.map(({ teil: t, grund }) => (
+                <div key={t.id} className="pos">
+                  <div>
+                    <strong>{t.bezeichnung}</strong>
+                    {t.artikelnummer && <span className="muted"> ({t.artikelnummer})</span>}
+                    <div className="muted">{grund} · {t.bestand} auf Lager</div>
+                  </div>
+                </div>
+              ))}
+              <div className="row" style={{ marginTop: 8 }}>
+                <button type="button" disabled={busy} onClick={(e) => anlegen(e, true)}>Trotzdem neu anlegen</button>
+                <button type="button" onClick={() => { setTreffer([]); setZeigeForm(false); }}>Abbrechen, Teil gibt es schon</button>
+              </div>
+            </div>
+          )}
           <div className="row" style={{ marginTop: 12 }}>
             <button className="primary" disabled={busy}>{busy ? "Speichert …" : "Speichern"}</button>
           </div>
@@ -202,7 +233,7 @@ export default function Lager() {
       )}
 
       {gefiltert.map((t) => (
-        <TeilKarte key={t.id} teil={t} onChange={laden} />
+        <TeilKarte key={t.id} teil={t} alleTeile={teile} onChange={laden} />
       ))}
 
       {teile.length > 0 && gefiltert.length === 0 && (
