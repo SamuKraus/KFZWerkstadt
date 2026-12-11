@@ -5,19 +5,20 @@ import { supabase, type Auftrag, type AuftragLeistung, type AuftragTeil, type Le
 import { STATUS, artInfo, datumKurz, euro, parseBetrag, parseMenge, statusInfo, summeLeistungen, summeMaterial, zahl } from "@/lib/auftrag";
 import AuftragFormular from "@/components/AuftragFormular";
 import AuftragTeilFormular from "@/components/AuftragTeilFormular";
+import { mengeText, parseMengeEinheit, euroPreis } from "@/lib/einheit";
 import AuftragLeistungFormular from "@/components/AuftragLeistungFormular";
 
-function Position({ p, onChange }: { p: AuftragTeil; onChange: () => void }) {
+function Position({ p, einheit, onChange }: { p: AuftragTeil; einheit: string; onChange: () => void }) {
   const [aendern, setAendern] = useState(false);
-  const [menge, setMenge] = useState(String(p.menge));
+  const [menge, setMenge] = useState(String(p.menge).replace(".", ","));
   const [entfernen, setEntfernen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState("");
 
   async function mengeSpeichern() {
     setFehler("");
-    const m = parseInt(menge, 10);
-    if (!Number.isInteger(m) || m <= 0 || String(m) !== menge.trim()) return setFehler("Bitte eine ganze Zahl größer als 0 eintragen.");
+    const m = parseMengeEinheit(menge, einheit);
+    if (m === null) return setFehler(einheit === "Stück" ? "Bitte eine ganze Zahl größer als 0 eintragen." : "Bitte eine Menge größer als 0 eintragen, zum Beispiel 2,5.");
     setBusy(true);
     const { data, error } = await supabase.from("auftrag_teile").update({ menge: m }).eq("id", p.id).select("id");
     setBusy(false);
@@ -41,30 +42,30 @@ function Position({ p, onChange }: { p: AuftragTeil; onChange: () => void }) {
     <div className="pos">
       <div style={{ flex: "1 1 220px" }}>
         <div>
-          <strong>{p.menge} ×</strong> {p.bezeichnung}
+          <strong>{mengeText(p.menge, einheit)}</strong> {p.bezeichnung}
           {p.artikelnummer && <span className="muted"> ({p.artikelnummer})</span>}{" "}
           <span className="badge">{p.aus_lager ? "aus Lager" : "extra gekauft"}</span>
         </div>
         <div className="muted">
-          je {euro.format(p.einkaufspreis)} Einkauf · zusammen {euro.format(p.menge * p.einkaufspreis)}
+          je {euroPreis.format(p.einkaufspreis)}{einheit !== "Stück" ? ` pro ${einheit}` : ""} Einkauf · zusammen {euro.format(Math.round(p.menge * p.einkaufspreis * 100) / 100)}
         </div>
         {aendern && (
           <div className="row" style={{ marginTop: 8 }}>
             <input
               aria-label="Neue Menge"
-              inputMode="numeric"
+              inputMode="decimal"
               style={{ width: 90 }}
               value={menge}
               onChange={(e) => setMenge(e.target.value)}
             />
             <button className="primary" disabled={busy} onClick={mengeSpeichern}>Speichern</button>
-            <button onClick={() => { setAendern(false); setMenge(String(p.menge)); setFehler(""); }}>Abbrechen</button>
+            <button onClick={() => { setAendern(false); setMenge(String(p.menge).replace(".", ",")); setFehler(""); }}>Abbrechen</button>
           </div>
         )}
         {entfernen && (
           <div className="warnbox" style={{ marginTop: 8 }}>
             <div>
-              Teil aus dem Auftrag entfernen?{p.teil_id ? ` ${p.menge} Stück gehen zurück ins Lager.` : ""}
+              Teil aus dem Auftrag entfernen?{p.teil_id ? ` ${mengeText(p.menge, einheit)} gehen zurück ins Lager.` : ""}
             </div>
             <div className="row" style={{ marginTop: 8 }}>
               <button className="danger" disabled={busy} onClick={entfernenBestaetigt}>Ja, entfernen</button>
@@ -260,7 +261,7 @@ export default function AuftragKarte({
         <div style={{ fontWeight: 600 }}>Teile</div>
         {positionen.length === 0 && !teilFormular && <div className="muted">Noch keine Teile im Auftrag.</div>}
         {positionen.map((p) => (
-          <Position key={p.id} p={p} onChange={onChange} />
+          <Position key={p.id} p={p} einheit={lagerTeile.find((t) => t.id === p.teil_id)?.einheit ?? "Stück"} onChange={onChange} />
         ))}
         {positionen.length > 0 && (
           <div className="summe">

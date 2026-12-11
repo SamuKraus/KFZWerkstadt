@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { supabase, type Teil } from "@/lib/supabase";
-import { parseBetrag } from "@/lib/auftrag";
+import { EINHEITEN, mengeText, parseMengeEinheit, parsePreis4 } from "@/lib/einheit";
 import { sichererLink } from "@/lib/link";
 import { findeAehnliche, type Treffer } from "@/lib/teil";
 
@@ -25,6 +25,7 @@ export default function BestellPositionFormular({
   const [filter, setFilter] = useState("");
   const [teilId, setTeilId] = useState("");
   const [menge, setMenge] = useState("1");
+  const [einheit, setEinheit] = useState("Stück");
   const [bezeichnung, setBezeichnung] = useState("");
   const [artikelnr, setArtikelnr] = useState("");
   const [preis, setPreis] = useState("");
@@ -44,19 +45,21 @@ export default function BestellPositionFormular({
   async function speichern(e: FormEvent, trotzdem = false) {
     e.preventDefault();
     setFehler("");
-    const m = parseInt(menge, 10);
-    if (!Number.isInteger(m) || m <= 0 || String(m) !== menge.trim()) return setFehler("Bitte eine ganze Zahl größer als 0 als Menge eintragen.");
+    const gewaehlt = modus === "lager" ? teile.find((x) => x.id === teilId) : undefined;
+    const eh = modus === "lager" ? gewaehlt?.einheit ?? "Stück" : einheit;
+    const m = parseMengeEinheit(menge, eh);
+    if (m === null) return setFehler(eh === "Stück" ? "Bitte eine ganze Zahl größer als 0 als Menge eintragen." : "Bitte eine Menge größer als 0 eintragen, zum Beispiel 2,5.");
     const basis = { bestellung_id: bestellungId, menge: m, auftrag_id: auftragId || null };
     let zeile: Record<string, unknown>;
     if (modus === "lager") {
-      const t = teile.find((x) => x.id === teilId);
+      const t = gewaehlt;
       if (!t) return setFehler("Bitte ein Teil aus dem Lager auswählen.");
       zeile = { ...basis, teil_id: t.id, bezeichnung: t.bezeichnung };
     } else {
       if (!bezeichnung.trim()) return setFehler("Bitte eine Bezeichnung eintragen.");
       let p = 0;
       if (preis.trim()) {
-        const x = parseBetrag(preis);
+        const x = parsePreis4(preis);
         if (x === null) return setFehler("Bitte den Preis so eintragen: 39,90");
         p = x;
       }
@@ -66,7 +69,7 @@ export default function BestellPositionFormular({
         const gefunden = findeAehnliche(teile, bezeichnung, artikelnr);
         if (gefunden.length > 0) return setTreffer(gefunden);
       }
-      zeile = { ...basis, bezeichnung: bezeichnung.trim(), artikelnummer: artikelnr.trim() || null, einkaufspreis: p, link: l || null };
+      zeile = { ...basis, bezeichnung: bezeichnung.trim(), artikelnummer: artikelnr.trim() || null, einkaufspreis: p, link: l || null, einheit };
     }
     setBusy(true);
     const { error } = await supabase.from("bestell_positionen").insert(zeile);
@@ -98,15 +101,15 @@ export default function BestellPositionFormular({
               <option value="">Bitte auswählen …</option>
               {gefiltert.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.bezeichnung}{t.artikelnummer ? ` (${t.artikelnummer})` : ""} – {t.bestand} auf Lager
+                  {t.bezeichnung}{t.artikelnummer ? ` (${t.artikelnummer})` : ""} – {mengeText(t.bestand, t.einheit)} auf Lager
                 </option>
               ))}
             </select>
             {teile.length === 0 && <div className="muted" style={{ marginTop: 4 }}>Im Lager gibt es noch keine Teile. Wähle „Neues Teil“.</div>}
           </div>
           <div>
-            <label htmlFor={`bp-m-${k}`}>Menge</label>
-            <input id={`bp-m-${k}`} inputMode="numeric" value={menge} onChange={(e) => setMenge(e.target.value)} />
+            <label htmlFor={`bp-m-${k}`}>Menge{teile.find((x) => x.id === teilId) && teile.find((x) => x.id === teilId)?.einheit !== "Stück" ? ` in ${teile.find((x) => x.id === teilId)?.einheit}` : ""}</label>
+            <input id={`bp-m-${k}`} inputMode="decimal" value={menge} onChange={(e) => setMenge(e.target.value)} />
           </div>
         </div>
       ) : (
@@ -116,11 +119,19 @@ export default function BestellPositionFormular({
             <input id={`bn-b-${k}`} value={bezeichnung} onChange={(e) => { setBezeichnung(e.target.value); setTreffer([]); }} />
           </div>
           <div>
-            <label htmlFor={`bn-m-${k}`}>Menge</label>
-            <input id={`bn-m-${k}`} inputMode="numeric" value={menge} onChange={(e) => setMenge(e.target.value)} />
+            <label htmlFor={`bn-e-${k}`}>Einheit</label>
+            <select id={`bn-e-${k}`} value={einheit} onChange={(e) => setEinheit(e.target.value)}>
+              {EINHEITEN.map((x) => (
+                <option key={x} value={x}>{x}</option>
+              ))}
+            </select>
           </div>
           <div>
-            <label htmlFor={`bn-p-${k}`}>Einkaufspreis pro Stück (optional)</label>
+            <label htmlFor={`bn-m-${k}`}>Menge{einheit !== "Stück" ? ` in ${einheit}` : ""}</label>
+            <input id={`bn-m-${k}`} inputMode="decimal" value={menge} onChange={(e) => setMenge(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor={`bn-p-${k}`}>Einkaufspreis pro {einheit} (optional)</label>
             <input id={`bn-p-${k}`} inputMode="decimal" placeholder="z. B. 39,90" value={preis} onChange={(e) => setPreis(e.target.value)} />
           </div>
           <div>

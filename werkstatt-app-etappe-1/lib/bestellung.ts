@@ -23,7 +23,7 @@ export function berechneVorschlaege(
     if (t.mindestbestand <= 0 || t.bestand > t.mindestbestand) continue;
     const schon = bestellt.get(t.id) ?? 0;
     const ziel = t.mindestbestand * 2;
-    const menge = ziel - t.bestand - schon;
+    const menge = Math.round((ziel - t.bestand - schon) * 1000) / 1000;
     if (menge <= 0) continue;
     const v = { teil: t, menge, schonBestellt: schon };
     const merk = ign.get(t.id);
