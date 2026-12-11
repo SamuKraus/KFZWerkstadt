@@ -38,3 +38,28 @@ export const BESTELL_STATUS = [
 export function bestellStatusInfo(wert: string) {
   return BESTELL_STATUS.find((s) => s.wert === wert) ?? BESTELL_STATUS[0];
 }
+
+// Leistungen: Pauschale, pro Stunde oder pro Stück. Alle Preise sind Endpreise (brutto).
+export const ARTEN = [
+  { wert: "pauschal", label: "Pauschalpreis", einheit: "pauschal", mengeLabel: "Anzahl" },
+  { wert: "stunde", label: "Pro Stunde", einheit: "pro Std.", mengeLabel: "Stunden" },
+  { wert: "stueck", label: "Pro Stück", einheit: "pro Stück", mengeLabel: "Stück" },
+] as const;
+
+export function artInfo(wert: string) {
+  return ARTEN.find((a) => a.wert === wert) ?? ARTEN[0];
+}
+
+// "1,5" oder "1.5" → 1.5 (höchstens 2 Nachkommastellen, größer als 0)
+export function parseMenge(roh: string): number | null {
+  const t = roh.trim().replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  const n = Number(t);
+  return n > 0 && n <= 10000 ? n : null;
+}
+
+export const zahl = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
+
+export function summeLeistungen(l: { menge: number; preis: number }[]): number {
+  return Math.round(l.reduce((s, x) => s + Number(x.menge) * Number(x.preis), 0) * 100) / 100;
+}

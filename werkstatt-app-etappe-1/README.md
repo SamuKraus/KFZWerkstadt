@@ -1,4 +1,4 @@
-# HEK-Autoservice – Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge, Etappe 4: Bestellungen)
+# HEK-Autoservice – Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge, Etappe 4: Bestellungen, Etappe 5: Überblick, Preisliste, Reifenlager)
 
 Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft im Browser (Laptop, iPad, Handy).
 
@@ -48,6 +48,15 @@ Fahrzeuge lassen sich in der Kundenansicht über "Ansehen" in allen Details anze
 **Teile bearbeiten und Doppelte vermeiden:** Im Lager hat jedes Teil einen Knopf "Bearbeiten" (Bezeichnung, Artikelnummer, Einkaufspreis, Händler, Link, Mindestbestand, Notiz; der Bestand ändert sich nur über Zugang/Abgang, bestehende Aufträge behalten ihre alten Angaben). Wer ein neues Teil anlegt, in der Bestellung oder im Lager, bekommt eine Warnung, wenn es schon ein Teil mit gleicher Artikelnummer oder gleicher/ähnlicher Bezeichnung gibt. In der Bestellung lässt sich dann mit einem Klick das vorhandene Teil nehmen. "Trotzdem neu anlegen" bleibt möglich.
 
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe4.sql` einfügen und auf **Run** klicken.
+
+## Etappe 5: Überblick, Preisliste, Reifenlager
+
+- **Überblick** (neue Startseite): Kacheln und Listen für offene Aufträge, Teile unter Mindestbestand, Bestellungen unterwegs (überfällige werden markiert), TÜV in den nächsten 2 Monaten oder überfällig (mit Telefon und E-Mail des Kunden zum direkten Anrufen) und fällige Reifenwechsel. Ein Klick auf eine Kachel führt zur passenden Seite. Die Erinnerungen gibt es nur in der App, es werden keine E-Mails an Kunden verschickt.
+- **Preisliste**: Leistungen mit Pauschalpreis, pro Stunde oder pro Stück. Alle Preise sind Endpreise (brutto). Leistungen lassen sich bearbeiten, ausblenden und löschen.
+- **Leistungen im Auftrag**: aus der Preisliste übernehmen (Preis und Menge bleiben für den Auftrag frei änderbar) oder komplett selbst eintragen. Der Preis wird im Auftrag festgehalten, spätere Änderungen der Preisliste ändern bestehende Aufträge nicht.
+- **Reifenlager**: Reifensätze pro Fahrzeug mit Saison, Größe (aus dem Fahrzeug vorgeschlagen), Lagerplatz, Profiltiefe, Zustand und Preis der Einlagerung. Eingelagerte Sommerreifen erinnern von März bis Mai, Winterreifen von Oktober bis Dezember. "Ausgegeben" nimmt den Satz aus dem Lager.
+
+**Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe5.sql` einfügen und auf **Run** klicken.
 
 ## Marke
 

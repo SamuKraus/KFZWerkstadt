@@ -190,3 +190,14 @@ select.klein { width: auto; padding: 6px 8px; font-size: 14px; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 600px) { .kopf-mail { display: none; } }
+
+/* Überblick */
+.kacheln { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 16px; }
+.kachel {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+  padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; color: var(--text);
+}
+.kachel-zahl { font-size: 28px; font-weight: 600; line-height: 1.1; }
+.kachel-text { font-size: 14px; color: var(--muted); }
+.kachel.warn { border-color: var(--warn); }
+.kachel.warn .kachel-zahl { color: var(--warn); }

@@ -7,13 +7,24 @@ import Lager from "@/components/Lager";
 import Kunden from "@/components/Kunden";
 import Auftraege from "@/components/Auftraege";
 import Bestellungen from "@/components/Bestellungen";
+import Startseite, { type Seite } from "@/components/Startseite";
+import Preisliste from "@/components/Preisliste";
+import Reifenlager from "@/components/Reifenlager";
 import ThemeToggle from "@/components/ThemeToggle";
 import Logo from "@/components/Logo";
 
-type Seite = "auftraege" | "bestellungen" | "lager" | "kunden";
+const TABS: { wert: Seite; label: string }[] = [
+  { wert: "start", label: "Überblick" },
+  { wert: "auftraege", label: "Aufträge" },
+  { wert: "kunden", label: "Kunden und Fahrzeuge" },
+  { wert: "bestellungen", label: "Bestellungen" },
+  { wert: "lager", label: "Lager" },
+  { wert: "reifen", label: "Reifenlager" },
+  { wert: "preise", label: "Preisliste" },
+];
 
 export default function Shell({ session }: { session: Session }) {
-  const [seite, setSeite] = useState<Seite>("auftraege");
+  const [seite, setSeite] = useState<Seite>("start");
 
   return (
     <div className="wrap">
@@ -27,41 +38,34 @@ export default function Shell({ session }: { session: Session }) {
       </div>
 
       <div className="tabs" role="tablist">
-        <button
-          role="tab"
-          aria-selected={seite === "auftraege"}
-          className={seite === "auftraege" ? "tab aktiv" : "tab"}
-          onClick={() => setSeite("auftraege")}
-        >
-          Aufträge
-        </button>
-        <button
-          role="tab"
-          aria-selected={seite === "kunden"}
-          className={seite === "kunden" ? "tab aktiv" : "tab"}
-          onClick={() => setSeite("kunden")}
-        >
-          Kunden und Fahrzeuge
-        </button>
-        <button
-          role="tab"
-          aria-selected={seite === "bestellungen"}
-          className={seite === "bestellungen" ? "tab aktiv" : "tab"}
-          onClick={() => setSeite("bestellungen")}
-        >
-          Bestellungen
-        </button>
-        <button
-          role="tab"
-          aria-selected={seite === "lager"}
-          className={seite === "lager" ? "tab aktiv" : "tab"}
-          onClick={() => setSeite("lager")}
-        >
-          Lager
-        </button>
+        {TABS.map((t) => (
+          <button
+            key={t.wert}
+            role="tab"
+            aria-selected={seite === t.wert}
+            className={seite === t.wert ? "tab aktiv" : "tab"}
+            onClick={() => setSeite(t.wert)}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {seite === "auftraege" ? <Auftraege /> : seite === "bestellungen" ? <Bestellungen /> : seite === "lager" ? <Lager /> : <Kunden />}
+      {seite === "start" ? (
+        <Startseite gehe={setSeite} />
+      ) : seite === "auftraege" ? (
+        <Auftraege />
+      ) : seite === "bestellungen" ? (
+        <Bestellungen />
+      ) : seite === "lager" ? (
+        <Lager />
+      ) : seite === "reifen" ? (
+        <Reifenlager />
+      ) : seite === "preise" ? (
+        <Preisliste />
+      ) : (
+        <Kunden />
+      )}
     </div>
   );
 }
