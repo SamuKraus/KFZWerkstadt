@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase, type Bestellung, type BestellPosition, type Teil } from "@/lib/supabase";
 import { bestellStatusInfo, datumKurz, euro } from "@/lib/auftrag";
 import { sichererLink } from "@/lib/link";
+import { euroPreis, mengeText } from "@/lib/einheit";
 import BestellungFormular from "@/components/BestellungFormular";
 import BestellPositionFormular, { type AuftragOption } from "@/components/BestellPositionFormular";
 
@@ -38,7 +39,7 @@ function Position({
     <div className="pos">
       <div style={{ flex: "1 1 220px" }}>
         <div>
-          <strong>{p.menge} ×</strong> {p.bezeichnung}
+          <strong>{mengeText(p.menge, p.einheit)}</strong> {p.bezeichnung}
           {p.artikelnummer && <span className="muted"> ({p.artikelnummer})</span>}{" "}
           <span className="badge">
             {p.auftrag_id || auftragNr ? `für Auftrag ${auftragNr ?? "?"}` : p.teil_id ? "fürs Lager" : "neues Teil fürs Lager"}
@@ -46,7 +47,7 @@ function Position({
           {p.auftrag_id && !p.teil_id && <> <span className="badge">Extra-Teil</span></>}
         </div>
         <div className="muted">
-          {p.einkaufspreis > 0 ? `je ${euro.format(p.einkaufspreis)} · zusammen ${euro.format(p.menge * p.einkaufspreis)}` : "Preis noch offen"}
+          {p.einkaufspreis > 0 ? `je ${euroPreis.format(p.einkaufspreis)}${p.einheit !== "Stück" ? ` pro ${p.einheit}` : ""} · zusammen ${euro.format(Math.round(p.menge * p.einkaufspreis * 100) / 100)}` : "Preis noch offen"}
           {link && (
             <>
               {" · "}

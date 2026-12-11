@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabase, type Bestellung } from "@/lib/supabase";
 import type { Vorschlag } from "@/lib/bestellung";
+import { mengeText, parseMengeEinheit } from "@/lib/einheit";
 
 function Zeile({
   v,
@@ -15,7 +16,7 @@ function Zeile({
   ignoriert: boolean;
   onChange: () => void;
 }) {
-  const [menge, setMenge] = useState(String(v.menge));
+  const [menge, setMenge] = useState(String(v.menge).replace(".", ","));
   const [ziel, setZiel] = useState(offene[0]?.id ?? "neu");
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState("");
@@ -24,8 +25,8 @@ function Zeile({
 
   async function hinzufuegen() {
     setFehler("");
-    const m = parseInt(menge, 10);
-    if (!Number.isInteger(m) || m <= 0 || String(m) !== menge.trim()) return setFehler("Bitte eine ganze Zahl größer als 0 eintragen.");
+    const m = parseMengeEinheit(menge, t.einheit);
+    if (m === null) return setFehler(t.einheit === "Stück" ? "Bitte eine ganze Zahl größer als 0 eintragen." : "Bitte eine Menge größer als 0 eintragen, zum Beispiel 2,5.");
     setBusy(true);
     let bid = zielGueltig && ziel !== "neu" ? ziel : "";
     if (!bid) {
@@ -73,8 +74,8 @@ function Zeile({
           {t.artikelnummer && <span className="muted"> ({t.artikelnummer})</span>}
         </div>
         <div className="muted">
-          {t.bestand} auf Lager, Mindestbestand {t.mindestbestand}
-          {v.schonBestellt > 0 ? ` · schon bestellt: ${v.schonBestellt}` : ""}
+          {mengeText(t.bestand, t.einheit)} auf Lager, Mindestbestand {mengeText(t.mindestbestand, t.einheit)}
+          {v.schonBestellt > 0 ? ` · schon bestellt: ${mengeText(v.schonBestellt, t.einheit)}` : ""}
           {t.bezugsquelle_name ? ` · sonst bei: ${t.bezugsquelle_name}` : ""}
         </div>
         {fehler && <p className="error">{fehler}</p>}
@@ -83,7 +84,7 @@ function Zeile({
         <button disabled={busy} onClick={wiederAnzeigen}>Wieder vorschlagen</button>
       ) : (
         <div className="row">
-          <input aria-label={`Menge für ${t.bezeichnung}`} inputMode="numeric" style={{ width: 70 }} value={menge} onChange={(e) => setMenge(e.target.value)} />
+          <input aria-label={`Menge für ${t.bezeichnung}`} inputMode="decimal" style={{ width: 70 }} value={menge} onChange={(e) => setMenge(e.target.value)} />
           <select aria-label={`Bestellung für ${t.bezeichnung}`} className="klein" value={ziel} onChange={(e) => setZiel(e.target.value)}>
             {offene.map((o) => (
               <option key={o.id} value={o.id}>Bestellung {o.nummer}{o.haendler ? ` (${o.haendler})` : ""}</option>

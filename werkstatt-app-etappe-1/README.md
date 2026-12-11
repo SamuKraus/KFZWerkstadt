@@ -1,4 +1,4 @@
-# HEK-Autoservice – Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge, Etappe 4: Bestellungen, Etappe 5: Überblick, Preisliste, Reifenlager)
+# HEK-Autoservice – Werkstatt-App (Etappe 1: Lager, Etappe 2: Kunden und Fahrzeuge, Etappe 3: Aufträge, Etappe 4: Bestellungen, Etappe 5: Überblick, Preisliste, Reifenlager, Etappe 6: Kategorien und Einheiten)
 
 Eine kleine Web-App für die Lagerverwaltung unserer Kfz-Werkstatt. Sie läuft im Browser (Laptop, iPad, Handy).
 
@@ -57,6 +57,15 @@ Fahrzeuge lassen sich in der Kundenansicht über "Ansehen" in allen Details anze
 - **Reifenlager**: Reifensätze pro Fahrzeug mit Saison, Größe (aus dem Fahrzeug vorgeschlagen), Lagerplatz, Profiltiefe, Zustand und Preis der Einlagerung. Eingelagerte Sommerreifen erinnern von März bis Mai, Winterreifen von Oktober bis Dezember. "Ausgegeben" nimmt den Satz aus dem Lager.
 
 **Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe5.sql` einfügen und auf **Run** klicken.
+
+## Etappe 6: Kategorien und Einheiten im Lager
+
+- **Einheiten**: Jedes Teil hat eine Einheit: Stück, Liter, Gramm, Kilogramm oder Meter. Bei Stück sind nur ganze Zahlen erlaubt, sonst auch Mengen wie 2,5 Liter. Zugang, Abgang, Mindestbestand, Aufträge, Bestellungen und Bestellvorschläge rechnen damit. Beispiele: Motoröl in Litern, Wuchtgewichte in Gramm.
+- **Gebinde**: Bei Liter, Gramm usw. lässt sich der Inhalt eines Gebindes (z. B. 5-Liter-Kanister) und dessen Preis eintragen. Die App rechnet den Preis pro Einheit selbst aus (Preise bis 4 Nachkommastellen). Beim Zugang kann man "in Gebinden eintragen" wählen.
+- **Kategorien**: Button "Kategorien" im Lager zum Anlegen, Umbenennen und Löschen (gelöschte Kategorien lassen die Teile bestehen, sie haben dann keine Kategorie). Jedes Teil kann eine Kategorie bekommen, die Lagerliste lässt sich danach filtern. Es gibt eine Startliste (Öle und Flüssigkeiten, Bremsen, Filter, Reifen und Räder, Verbrauchsmaterial, Sonstiges).
+- Die Einheit eines Teils lässt sich nur ändern, solange sein Bestand 0 ist.
+
+**Einmalig nötig:** Im Supabase-Dashboard unter **SQL Editor** den Inhalt von `supabase/etappe6.sql` einfügen und auf **Run** klicken. Vorhandene Teile und Buchungen bleiben unverändert (Einheit Stück).
 
 ## Marke
 

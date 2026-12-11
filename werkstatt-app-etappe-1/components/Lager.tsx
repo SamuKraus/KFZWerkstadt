@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { supabase, type Teil } from "@/lib/supabase";
+import { supabase, type Kategorie, type Teil } from "@/lib/supabase";
 import TeilKarte from "@/components/TeilKarte";
 import { sichererLink } from "@/lib/link";
 import { findeAehnliche, type Treffer } from "@/lib/teil";
+import { EINHEITEN, parseMengeOhneNull, preisProEinheit } from "@/lib/einheit";
+import KategorienVerwaltung from "@/components/KategorienVerwaltung";
+import PreisFelder from "@/components/PreisFelder";
 
 const leer = {
   bezeichnung: "",
@@ -15,10 +18,16 @@ const leer = {
   mindestbestand: "0",
   anfangsbestand: "0",
   notiz: "",
+  einheit: "Stück",
+  gebinde: "",
+  kategorie_id: "",
 };
 
 export default function Lager() {
   const [teile, setTeile] = useState<Teil[]>([]);
+  const [kategorien, setKategorien] = useState<Kategorie[]>([]);
+  const [zeigeKat, setZeigeKat] = useState(false);
+  const [katFilter, setKatFilter] = useState("alle");
   const [suche, setSuche] = useState("");
   const [nurWenig, setNurWenig] = useState(false);
   const [zeigeForm, setZeigeForm] = useState(false);
@@ -29,16 +38,18 @@ export default function Lager() {
   const [treffer, setTreffer] = useState<Treffer[]>([]);
 
   const laden = useCallback(async () => {
-    const { data, error } = await supabase
-      .from("teile_mit_bestand")
-      .select("*")
-      .order("bezeichnung");
-    if (error) {
-      setLadefehler("Teile konnten nicht geladen werden. Wurde das SQL-Skript schon ausgeführt?");
+    const [t, k] = await Promise.all([
+      supabase.from("teile_mit_bestand").select("*").order("bezeichnung"),
+      supabase.from("kategorien").select("id, name").order("name"),
+    ]);
+    const { data, error } = t;
+    if (error || k.error) {
+      setLadefehler("Teile konnten nicht geladen werden. Wurde das SQL-Skript für Etappe 6 (etappe6.sql) ausgeführt?");
       return;
     }
     setLadefehler("");
     setTeile((data ?? []) as Teil[]);
+    setKategorien((k.data ?? []) as Kategorie[]);
   }, []);
 
   useEffect(() => {
@@ -49,6 +60,8 @@ export default function Lager() {
     const s = suche.trim().toLowerCase();
     return teile.filter((t) => {
       if (nurWenig && t.bestand > t.mindestbestand) return false;
+      if (katFilter === "ohne" && t.kategorie_id) return false;
+      if (katFilter !== "alle" && katFilter !== "ohne" && t.kategorie_id !== katFilter) return false;
       if (!s) return true;
       return (
         t.bezeichnung.toLowerCase().includes(s) ||
@@ -56,7 +69,7 @@ export default function Lager() {
         (t.bezugsquelle_name ?? "").toLowerCase().includes(s)
       );
     });
-  }, [teile, suche, nurWenig]);
+  }, [teile, suche, nurWenig, katFilter]);
 
   const anzahlWenig = teile.filter((t) => t.bestand <= t.mindestbestand && t.mindestbestand > 0).length;
 
@@ -64,13 +77,15 @@ export default function Lager() {
     e.preventDefault();
     setFehler("");
 
-    const preis = Number(form.einkaufspreis.replace(",", "."));
-    const minB = parseInt(form.mindestbestand || "0", 10);
-    const anfang = parseInt(form.anfangsbestand || "0", 10);
     if (!form.bezeichnung.trim()) return setFehler("Bitte eine Bezeichnung eintragen.");
-    if (!Number.isFinite(preis) || preis < 0) return setFehler("Bitte einen gültigen Einkaufspreis eintragen.");
-    if (!Number.isInteger(minB) || minB < 0) return setFehler("Mindestbestand muss eine ganze Zahl ab 0 sein.");
-    if (!Number.isInteger(anfang) || anfang < 0) return setFehler("Anfangsbestand muss eine ganze Zahl ab 0 sein.");
+    const pr = preisProEinheit(form.einheit, form.einkaufspreis, form.gebinde);
+    if (pr.preis === null) return setFehler(pr.fehler ?? "Bitte einen gültigen Einkaufspreis eintragen.");
+    const preis = pr.preis;
+    const minB = parseMengeOhneNull(form.mindestbestand, form.einheit);
+    const anfang = parseMengeOhneNull(form.anfangsbestand, form.einheit);
+    const ganz = form.einheit === "Stück" ? "eine ganze Zahl ab 0" : "eine Zahl ab 0 (zum Beispiel 2,5)";
+    if (minB === null) return setFehler(`Mindestbestand muss ${ganz} sein.`);
+    if (anfang === null) return setFehler(`Anfangsbestand muss ${ganz} sein.`);
 
     let link: string | null = null;
     if (form.bezugsquelle_link.trim()) {
@@ -94,6 +109,9 @@ export default function Lager() {
         bezugsquelle_link: link,
         mindestbestand: minB,
         notiz: form.notiz.trim() || null,
+        einheit: form.einheit,
+        gebindegroesse: pr.gebinde,
+        kategorie_id: form.kategorie_id || null,
       })
       .select("id")
       .single();
@@ -131,10 +149,17 @@ export default function Lager() {
     <div>
       <div className="topbar">
         <h1>Lager</h1>
-        <button className="primary" onClick={() => setZeigeForm(!zeigeForm)}>
-          {zeigeForm ? "Abbrechen" : "Neues Teil"}
-        </button>
+        <div className="row">
+          <button onClick={() => setZeigeKat(!zeigeKat)}>{zeigeKat ? "Kategorien schließen" : "Kategorien"}</button>
+          <button className="primary" onClick={() => setZeigeForm(!zeigeForm)}>
+            {zeigeForm ? "Abbrechen" : "Neues Teil"}
+          </button>
+        </div>
       </div>
+
+      {zeigeKat && (
+        <KategorienVerwaltung kategorien={kategorien} teile={teile} onChange={laden} onSchliessen={() => setZeigeKat(false)} />
+      )}
 
       {zeigeForm && (
         <form className="card" onSubmit={anlegen}>
@@ -149,9 +174,37 @@ export default function Lager() {
               <input id="art" {...feld("artikelnummer")} />
             </div>
             <div>
-              <label htmlFor="ek">Einkaufspreis in Euro *</label>
-              <input id="ek" inputMode="decimal" required placeholder="z. B. 39,90" {...feld("einkaufspreis")} />
+              <label htmlFor="einheit">Einheit</label>
+              <select
+                id="einheit"
+                value={form.einheit}
+                onChange={(e) => {
+                  setForm({ ...form, einheit: e.target.value, gebinde: "" });
+                  setTreffer([]);
+                }}
+              >
+                {EINHEITEN.map((x) => (
+                  <option key={x} value={x}>{x}</option>
+                ))}
+              </select>
             </div>
+            <div>
+              <label htmlFor="kat">Kategorie</label>
+              <select id="kat" value={form.kategorie_id} onChange={(e) => setForm({ ...form, kategorie_id: e.target.value })}>
+                <option value="">Keine Kategorie</option>
+                {kategorien.map((k) => (
+                  <option key={k.id} value={k.id}>{k.name}</option>
+                ))}
+              </select>
+            </div>
+            <PreisFelder
+              id="neu"
+              einheit={form.einheit}
+              preis={form.einkaufspreis}
+              setPreis={(v) => setForm({ ...form, einkaufspreis: v })}
+              gebinde={form.gebinde}
+              setGebinde={(v) => setForm({ ...form, gebinde: v })}
+            />
             <div>
               <label htmlFor="bq">Gekauft bei</label>
               <input id="bq" placeholder="z. B. Autodoc" {...feld("bezugsquelle_name")} />
@@ -161,12 +214,12 @@ export default function Lager() {
               <input id="link" inputMode="url" placeholder="https://…" {...feld("bezugsquelle_link")} />
             </div>
             <div>
-              <label htmlFor="min">Mindestbestand</label>
-              <input id="min" inputMode="numeric" {...feld("mindestbestand")} />
+              <label htmlFor="min">Mindestbestand{form.einheit !== "Stück" ? ` in ${form.einheit}` : ""}</label>
+              <input id="min" inputMode="decimal" {...feld("mindestbestand")} />
             </div>
             <div>
-              <label htmlFor="anf">Anfangsbestand (aktuell vorhanden)</label>
-              <input id="anf" inputMode="numeric" {...feld("anfangsbestand")} />
+              <label htmlFor="anf">Anfangsbestand{form.einheit !== "Stück" ? ` in ${form.einheit}` : ""} (aktuell vorhanden)</label>
+              <input id="anf" inputMode="decimal" {...feld("anfangsbestand")} />
             </div>
             <div style={{ gridColumn: "1 / -1" }}>
               <label htmlFor="notiz">Notiz</label>
@@ -211,6 +264,16 @@ export default function Lager() {
               onChange={(e) => setSuche(e.target.value)}
             />
           </div>
+          <div>
+            <label htmlFor="katfilter">Kategorie</label>
+            <select id="katfilter" value={katFilter} onChange={(e) => setKatFilter(e.target.value)}>
+              <option value="alle">Alle Kategorien</option>
+              <option value="ohne">Ohne Kategorie</option>
+              {kategorien.map((k) => (
+                <option key={k.id} value={k.id}>{k.name}</option>
+              ))}
+            </select>
+          </div>
           <div style={{ alignSelf: "end" }}>
             <label style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--text)", marginBottom: 0 }}>
               <input
@@ -233,7 +296,7 @@ export default function Lager() {
       )}
 
       {gefiltert.map((t) => (
-        <TeilKarte key={t.id} teil={t} alleTeile={teile} onChange={laden} />
+        <TeilKarte key={t.id} teil={t} alleTeile={teile} kategorien={kategorien} onChange={laden} />
       ))}
 
       {teile.length > 0 && gefiltert.length === 0 && (

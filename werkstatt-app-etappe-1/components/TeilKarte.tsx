@@ -1,31 +1,36 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { supabase, type Teil, type Bewegung } from "@/lib/supabase";
+import { supabase, type Teil, type Bewegung, type Kategorie } from "@/lib/supabase";
 import { sichererLink } from "@/lib/link";
-import { parseBetrag } from "@/lib/auftrag";
 import { findeAehnliche, type Treffer } from "@/lib/teil";
+import { EINHEITEN, euroPreis, mengeText, parseMengeEinheit, parseMengeOhneNull, preisFeldText, preisProEinheit, zahlText } from "@/lib/einheit";
+import PreisFelder from "@/components/PreisFelder";
 
-const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 const datum = new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short" });
 
 function TeilBearbeiten({
   teil,
   alleTeile,
+  kategorien,
   onFertig,
   onAbbrechen,
 }: {
   teil: Teil;
   alleTeile: Teil[];
+  kategorien: Kategorie[];
   onFertig: () => void;
   onAbbrechen: () => void;
 }) {
   const [bez, setBez] = useState(teil.bezeichnung);
   const [art, setArt] = useState(teil.artikelnummer ?? "");
-  const [preis, setPreis] = useState(String(teil.einkaufspreis).replace(".", ","));
+  const [einheit, setEinheit] = useState(teil.einheit);
+  const [gebinde, setGebinde] = useState(teil.gebindegroesse ? String(teil.gebindegroesse).replace(".", ",") : "");
+  const [kategorieId, setKategorieId] = useState(teil.kategorie_id ?? "");
+  const [preis, setPreis] = useState(preisFeldText(teil.einkaufspreis, teil.gebindegroesse));
   const [quelle, setQuelle] = useState(teil.bezugsquelle_name ?? "");
   const [link, setLink] = useState(teil.bezugsquelle_link ?? "");
-  const [minB, setMinB] = useState(String(teil.mindestbestand));
+  const [minB, setMinB] = useState(String(teil.mindestbestand).replace(".", ","));
   const [notiz, setNotiz] = useState(teil.notiz ?? "");
   const [fehler, setFehler] = useState("");
   const [busy, setBusy] = useState(false);
@@ -35,10 +40,11 @@ function TeilBearbeiten({
     e.preventDefault();
     setFehler("");
     if (!bez.trim()) return setFehler("Bitte eine Bezeichnung eintragen.");
-    const p = parseBetrag(preis);
-    if (p === null) return setFehler("Bitte einen gültigen Einkaufspreis eintragen, zum Beispiel 39,90.");
-    const m = parseInt(minB || "0", 10);
-    if (!Number.isInteger(m) || m < 0 || String(m) !== (minB || "0").trim()) return setFehler("Mindestbestand muss eine ganze Zahl ab 0 sein.");
+    const pr = preisProEinheit(einheit, preis, gebinde);
+    if (pr.preis === null) return setFehler(pr.fehler ?? "Bitte einen gültigen Einkaufspreis eintragen, zum Beispiel 39,90.");
+    const p = pr.preis;
+    const m = parseMengeOhneNull(minB, einheit);
+    if (m === null) return setFehler(einheit === "Stück" ? "Mindestbestand muss eine ganze Zahl ab 0 sein." : "Mindestbestand muss eine Zahl ab 0 sein, zum Beispiel 2,5.");
     let l: string | null = null;
     if (link.trim()) {
       l = sichererLink(link);
@@ -63,6 +69,9 @@ function TeilBearbeiten({
         bezugsquelle_link: l,
         mindestbestand: m,
         notiz: notiz.trim() || null,
+        einheit,
+        gebindegroesse: pr.gebinde,
+        kategorie_id: kategorieId || null,
       })
       .eq("id", teil.id)
       .select("id");
@@ -86,9 +95,24 @@ function TeilBearbeiten({
           <input id={`e-a-${k}`} value={art} onChange={(e) => { setArt(e.target.value); reset(); }} />
         </div>
         <div>
-          <label htmlFor={`e-p-${k}`}>Einkaufspreis in Euro *</label>
-          <input id={`e-p-${k}`} inputMode="decimal" value={preis} onChange={(e) => setPreis(e.target.value)} />
+          <label htmlFor={`e-e-${k}`}>Einheit</label>
+          <select id={`e-e-${k}`} value={einheit} disabled={teil.bestand !== 0} onChange={(e) => { setEinheit(e.target.value); setGebinde(""); }}>
+            {EINHEITEN.map((x) => (
+              <option key={x} value={x}>{x}</option>
+            ))}
+          </select>
+          {teil.bestand !== 0 && <div className="muted" style={{ marginTop: 4 }}>Die Einheit lässt sich nur ändern, wenn der Bestand 0 ist.</div>}
         </div>
+        <div>
+          <label htmlFor={`e-k-${k}`}>Kategorie</label>
+          <select id={`e-k-${k}`} value={kategorieId} onChange={(e) => setKategorieId(e.target.value)}>
+            <option value="">Keine Kategorie</option>
+            {kategorien.map((x) => (
+              <option key={x.id} value={x.id}>{x.name}</option>
+            ))}
+          </select>
+        </div>
+        <PreisFelder id={`e-${k}`} einheit={einheit} preis={preis} setPreis={setPreis} gebinde={gebinde} setGebinde={setGebinde} />
         <div>
           <label htmlFor={`e-q-${k}`}>Gekauft bei</label>
           <input id={`e-q-${k}`} value={quelle} onChange={(e) => setQuelle(e.target.value)} />
@@ -98,8 +122,8 @@ function TeilBearbeiten({
           <input id={`e-l-${k}`} inputMode="url" placeholder="https://…" value={link} onChange={(e) => setLink(e.target.value)} />
         </div>
         <div>
-          <label htmlFor={`e-m-${k}`}>Mindestbestand</label>
-          <input id={`e-m-${k}`} inputMode="numeric" value={minB} onChange={(e) => setMinB(e.target.value)} />
+          <label htmlFor={`e-m-${k}`}>Mindestbestand{einheit !== "Stück" ? ` in ${einheit}` : ""}</label>
+          <input id={`e-m-${k}`} inputMode="decimal" value={minB} onChange={(e) => setMinB(e.target.value)} />
         </div>
         <div style={{ gridColumn: "1 / -1" }}>
           <label htmlFor={`e-n-${k}`}>Notiz</label>
@@ -107,7 +131,7 @@ function TeilBearbeiten({
         </div>
       </div>
       <div className="muted" style={{ marginTop: 8 }}>
-        Der Bestand ({teil.bestand}) ändert sich hier nicht, dafür gibt es „Zugang“ und „Abgang“. Bereits angelegte Aufträge behalten ihre alten Angaben und Preise.
+        Der Bestand ({mengeText(teil.bestand, teil.einheit)}) ändert sich hier nicht, dafür gibt es „Zugang“ und „Abgang“. Bereits angelegte Aufträge behalten ihre alten Angaben und Preise.
       </div>
       {treffer.length > 0 && (
         <div className="warnbox" style={{ marginTop: 12 }} role="alert">
@@ -132,10 +156,11 @@ function TeilBearbeiten({
   );
 }
 
-export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; alleTeile: Teil[]; onChange: () => void }) {
+export default function TeilKarte({ teil, alleTeile, kategorien, onChange }: { teil: Teil; alleTeile: Teil[]; kategorien: Kategorie[]; onChange: () => void }) {
   const [bearbeiten, setBearbeiten] = useState(false);
   const [modus, setModus] = useState<null | "zugang" | "abgang">(null);
   const [menge, setMenge] = useState("1");
+  const [inGebinden, setInGebinden] = useState(false);
   const [grund, setGrund] = useState("");
   const [fehler, setFehler] = useState("");
   const [busy, setBusy] = useState(false);
@@ -149,10 +174,18 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
   async function buchen(e: FormEvent) {
     e.preventDefault();
     setFehler("");
-    const m = parseInt(menge, 10);
-    if (!Number.isInteger(m) || m <= 0) return setFehler("Bitte eine ganze Zahl größer als 0 eintragen.");
+    const gebindeAktiv = inGebinden && modus === "zugang" && teil.gebindegroesse != null;
+    const eingabe = parseMengeEinheit(menge, gebindeAktiv ? "Stück" : teil.einheit);
+    if (eingabe === null) {
+      return setFehler(
+        gebindeAktiv || teil.einheit === "Stück"
+          ? "Bitte eine ganze Zahl größer als 0 eintragen."
+          : "Bitte eine Zahl größer als 0 eintragen, zum Beispiel 2,5."
+      );
+    }
+    const m = gebindeAktiv ? Math.round(eingabe * (teil.gebindegroesse as number) * 1000) / 1000 : eingabe;
     if (modus === "abgang" && m > teil.bestand) {
-      return setFehler(`Es sind nur ${teil.bestand} auf Lager.`);
+      return setFehler(`Es sind nur ${mengeText(teil.bestand, teil.einheit)} auf Lager.`);
     }
     setBusy(true);
     const { error } = await supabase.from("lagerbewegungen").insert({
@@ -164,6 +197,7 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
     if (error) return setFehler("Buchen hat nicht geklappt. Bitte nochmal versuchen.");
     setModus(null);
     setMenge("1");
+    setInGebinden(false);
     setGrund("");
     if (verlauf) ladeVerlauf();
     onChange();
@@ -209,6 +243,7 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
       <TeilBearbeiten
         teil={teil}
         alleTeile={alleTeile}
+        kategorien={kategorien}
         onAbbrechen={() => setBearbeiten(false)}
         onFertig={() => {
           setBearbeiten(false);
@@ -225,8 +260,16 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
           <div style={{ fontWeight: 600 }}>{teil.bezeichnung}</div>
           <div className="muted">
             {teil.artikelnummer ? `Art.-Nr. ${teil.artikelnummer} · ` : ""}
-            Einkauf {euro.format(teil.einkaufspreis)}
+            Einkauf {euroPreis.format(teil.einkaufspreis)}{teil.einheit !== "Stück" ? ` pro ${teil.einheit}` : ""}
           </div>
+          {teil.gebindegroesse != null && teil.einheit !== "Stück" && (
+            <div className="muted">
+              Gebinde: {zahlText(teil.gebindegroesse)} {teil.einheit} · {euroPreis.format(Math.round(teil.einkaufspreis * teil.gebindegroesse * 100) / 100)} je Gebinde
+            </div>
+          )}
+          {teil.kategorie_id && kategorien.find((x) => x.id === teil.kategorie_id) && (
+            <div style={{ marginTop: 4 }}><span className="badge">{kategorien.find((x) => x.id === teil.kategorie_id)?.name}</span></div>
+          )}
           {(teil.bezugsquelle_name || link) && (
             <div className="muted">
               Gekauft bei:{" "}
@@ -242,8 +285,8 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
           {teil.notiz && <div className="muted">{teil.notiz}</div>}
         </div>
         <div style={{ textAlign: "right" }}>
-          <div className={`bestand ${niedrig ? "low" : ""}`}>{teil.bestand}</div>
-          <div className="muted">Mindestens {teil.mindestbestand}</div>
+          <div className={`bestand ${niedrig ? "low" : ""}`}>{mengeText(teil.bestand, teil.einheit)}</div>
+          <div className="muted">Mindestens {mengeText(teil.mindestbestand, teil.einheit)}</div>
           {niedrig && <span className="badge warn">Bestand niedrig</span>}
         </div>
       </div>
@@ -259,7 +302,7 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
       {loeschInfo && (
         <div className="warnbox" style={{ marginTop: 12 }}>
           <div>
-            Teil <strong>{teil.bezeichnung}</strong> wirklich löschen? Der Bestand ({teil.bestand}) und{" "}
+            Teil <strong>{teil.bezeichnung}</strong> wirklich löschen? Der Bestand ({mengeText(teil.bestand, teil.einheit)}) und{" "}
             {loeschInfo.buchungen === 1 ? "die 1 Buchung" : `alle ${loeschInfo.buchungen} Buchungen`} dieses Teils
             werden mit gelöscht. Das lässt sich nicht rückgängig machen.
           </div>
@@ -277,13 +320,21 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
         <form onSubmit={buchen} style={{ marginTop: 12 }}>
           <div className="grid">
             <div>
-              <label htmlFor={`m-${teil.id}`}>Menge</label>
+              <label htmlFor={`m-${teil.id}`}>
+                Menge{teil.einheit !== "Stück" ? ` in ${inGebinden && modus === "zugang" && teil.gebindegroesse != null ? "Gebinden" : teil.einheit}` : ""}
+              </label>
               <input
                 id={`m-${teil.id}`}
-                inputMode="numeric"
+                inputMode="decimal"
                 value={menge}
                 onChange={(e) => setMenge(e.target.value)}
               />
+              {modus === "zugang" && teil.gebindegroesse != null && teil.einheit !== "Stück" && (
+                <label style={{ display: "flex", gap: 8, alignItems: "center", color: "var(--text)", marginTop: 6 }}>
+                  <input type="checkbox" style={{ width: "auto" }} checked={inGebinden} onChange={(e) => setInGebinden(e.target.checked)} />
+                  in Gebinden eintragen ({zahlText(teil.gebindegroesse)} {teil.einheit} je Gebinde)
+                </label>
+              )}
             </div>
             <div>
               <label htmlFor={`g-${teil.id}`}>Grund (optional)</label>
@@ -316,7 +367,7 @@ export default function TeilKarte({ teil, alleTeile, onChange }: { teil: Teil; a
             {verlauf.map((b) => (
               <tr key={b.id}>
                 <td>{datum.format(new Date(b.erstellt_am))}</td>
-                <td className={b.menge > 0 ? "plus" : "minus"}>{b.menge > 0 ? `+${b.menge}` : b.menge}</td>
+                <td className={b.menge > 0 ? "plus" : "minus"}>{b.menge > 0 ? "+" : ""}{zahlText(b.menge)}</td>
                 <td>{b.grund}</td>
               </tr>
             ))}

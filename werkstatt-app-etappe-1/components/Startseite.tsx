@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { supabase, type Kunde, type Reifensatz, type Teil } from "@/lib/supabase";
 import { datumKurz, statusInfo } from "@/lib/auftrag";
+import { mengeText } from "@/lib/einheit";
 import { tuevAnzeige, tuevStatus } from "@/lib/fahrzeug";
 import { mailLink, saisonLabel, telefonLink, wechselFaellig } from "@/lib/reifen";
 
@@ -170,7 +171,7 @@ export default function Startseite({ gehe }: { gehe: (s: Seite) => void }) {
           zeilen={niedrig.slice(0, MAX).map((t) => (
             <div key={t.id} style={{ flex: "1 1 200px" }}>
               <strong>{t.bezeichnung}</strong>
-              <div className="muted">{t.bestand} auf Lager, Mindestbestand {t.mindestbestand}</div>
+              <div className="muted">{mengeText(t.bestand, t.einheit)} auf Lager, Mindestbestand {mengeText(t.mindestbestand, t.einheit)}</div>
             </div>
           ))}
           mehr={mehr(niedrig.length)}

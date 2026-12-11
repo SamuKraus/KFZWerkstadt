@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { supabase, type Teil } from "@/lib/supabase";
 import { parseBetrag } from "@/lib/auftrag";
+import { mengeText, parseMengeEinheit } from "@/lib/einheit";
 
 export default function AuftragTeilFormular({
   auftragId,
@@ -34,14 +35,22 @@ export default function AuftragTeilFormular({
   async function speichern(e: FormEvent) {
     e.preventDefault();
     setFehler("");
-    const m = parseInt(menge, 10);
-    if (!Number.isInteger(m) || m <= 0 || String(m) !== menge.trim()) return setFehler("Bitte eine ganze Zahl größer als 0 als Menge eintragen.");
+    const gewaehlt = modus === "lager" ? teile.find((x) => x.id === teilId) : undefined;
+    const einheit = gewaehlt?.einheit ?? "Stück";
+    const m = parseMengeEinheit(menge, modus === "lager" ? einheit : "Liter");
+    if (m === null) {
+      return setFehler(
+        einheit === "Stück" && modus === "lager"
+          ? "Bitte eine ganze Zahl größer als 0 als Menge eintragen."
+          : "Bitte eine Menge größer als 0 eintragen, zum Beispiel 2,5."
+      );
+    }
 
     let zeile: Record<string, unknown>;
     if (modus === "lager") {
-      const t = teile.find((x) => x.id === teilId);
+      const t = gewaehlt;
       if (!t) return setFehler("Bitte ein Teil aus dem Lager auswählen.");
-      if (m > t.bestand) return setFehler(`Im Lager sind nur ${t.bestand} von „${t.bezeichnung}“.`);
+      if (m > t.bestand) return setFehler(`Im Lager sind nur ${mengeText(t.bestand, t.einheit)} von „${t.bezeichnung}“.`);
       zeile = { auftrag_id: auftragId, teil_id: t.id, menge: m, bezeichnung: t.bezeichnung };
     } else {
       if (!bezeichnung.trim()) return setFehler("Bitte eine Bezeichnung eintragen.");
@@ -93,7 +102,7 @@ export default function AuftragTeilFormular({
               {gefiltert.map((t) => (
                 <option key={t.id} value={t.id} disabled={t.bestand <= 0}>
                   {t.bezeichnung}
-                  {t.artikelnummer ? ` (${t.artikelnummer})` : ""} – {t.bestand} auf Lager
+                  {t.artikelnummer ? ` (${t.artikelnummer})` : ""} – {mengeText(t.bestand, t.einheit)} auf Lager
                 </option>
               ))}
             </select>
@@ -102,8 +111,8 @@ export default function AuftragTeilFormular({
             )}
           </div>
           <div>
-            <label htmlFor={`pt-m-${auftragId}`}>Menge</label>
-            <input id={`pt-m-${auftragId}`} inputMode="numeric" value={menge} onChange={(e) => setMenge(e.target.value)} />
+            <label htmlFor={`pt-m-${auftragId}`}>Menge{teile.find((x) => x.id === teilId) && teile.find((x) => x.id === teilId)?.einheit !== "Stück" ? ` in ${teile.find((x) => x.id === teilId)?.einheit}` : ""}</label>
+            <input id={`pt-m-${auftragId}`} inputMode="decimal" value={menge} onChange={(e) => setMenge(e.target.value)} />
           </div>
         </div>
       ) : (
@@ -114,10 +123,10 @@ export default function AuftragTeilFormular({
           </div>
           <div>
             <label htmlFor={`pf-m-${auftragId}`}>Menge</label>
-            <input id={`pf-m-${auftragId}`} inputMode="numeric" value={menge} onChange={(e) => setMenge(e.target.value)} />
+            <input id={`pf-m-${auftragId}`} inputMode="decimal" value={menge} onChange={(e) => setMenge(e.target.value)} />
           </div>
           <div>
-            <label htmlFor={`pf-p-${auftragId}`}>Einkaufspreis pro Stück in Euro *</label>
+            <label htmlFor={`pf-p-${auftragId}`}>Einkaufspreis pro Einheit (Stück, Liter …) in Euro *</label>
             <input id={`pf-p-${auftragId}`} inputMode="decimal" placeholder="z. B. 39,90" value={preis} onChange={(e) => setPreis(e.target.value)} />
           </div>
         </div>

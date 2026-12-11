@@ -20,7 +20,12 @@ export type Teil = {
   mindestbestand: number;
   notiz: string | null;
   bestand: number;
+  kategorie_id: string | null;
+  einheit: string;
+  gebindegroesse: number | null;
 };
+
+export type Kategorie = { id: string; name: string };
 
 export type Fahrzeug = {
   id: string;
@@ -122,6 +127,7 @@ export type BestellPosition = {
   bezeichnung: string;
   artikelnummer: string | null;
   menge: number;
+  einheit: string;
   einkaufspreis: number;
   link: string | null;
   erstellt_am: string;
