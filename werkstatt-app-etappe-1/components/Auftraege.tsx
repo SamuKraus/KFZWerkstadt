@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase, type Auftrag, type Kunde, type Teil } from "@/lib/supabase";
+import { supabase, type Leistung, type Auftrag, type Kunde, type Teil } from "@/lib/supabase";
 import { STATUS } from "@/lib/auftrag";
 import AuftragFormular from "@/components/AuftragFormular";
 import AuftragKarte from "@/components/AuftragKarte";
@@ -10,6 +10,7 @@ export default function Auftraege() {
   const [auftraege, setAuftraege] = useState<Auftrag[]>([]);
   const [kunden, setKunden] = useState<Kunde[]>([]);
   const [lagerTeile, setLagerTeile] = useState<Teil[]>([]);
+  const [leistungen, setLeistungen] = useState<Leistung[]>([]);
   const [suche, setSuche] = useState("");
   const [filter, setFilter] = useState("aktiv");
   const [zeigeForm, setZeigeForm] = useState(false);
@@ -18,18 +19,20 @@ export default function Auftraege() {
   const [geladen, setGeladen] = useState(false);
 
   const laden = useCallback(async () => {
-    const [a, k, t] = await Promise.all([
-      supabase.from("auftraege").select("*, auftrag_teile(*)").order("nummer", { ascending: false }),
+    const [a, k, t, l] = await Promise.all([
+      supabase.from("auftraege").select("*, auftrag_teile(*), auftrag_leistungen(*)").order("nummer", { ascending: false }),
       supabase.from("kunden").select("*, fahrzeuge(*)").order("name"),
       supabase.from("teile_mit_bestand").select("*").order("bezeichnung"),
+      supabase.from("leistungen").select("*").eq("aktiv", true).order("bezeichnung"),
     ]);
     setGeladen(true);
-    if (a.error || k.error || t.error) {
-      setLadefehler("Aufträge konnten nicht geladen werden. Wurde das SQL-Skript für Etappe 3 (etappe3.sql) ausgeführt?");
+    if (a.error || k.error || t.error || l.error) {
+      setLadefehler("Aufträge konnten nicht geladen werden. Wurde das SQL-Skript für Etappe 5 (etappe5.sql) ausgeführt?");
       return;
     }
     setLadefehler("");
     setAuftraege((a.data ?? []) as Auftrag[]);
+    setLeistungen((l.data ?? []) as Leistung[]);
     setKunden((k.data ?? []) as Kunde[]);
     setLagerTeile((t.data ?? []) as Teil[]);
   }, []);
@@ -55,6 +58,7 @@ export default function Auftraege() {
       const text = [
         String(a.nummer), a.beschreibung, k?.name, k?.firma, f?.kennzeichen, f?.marke, f?.modell,
         ...a.auftrag_teile.map((p) => p.bezeichnung),
+        ...(a.auftrag_leistungen ?? []).map((p) => p.bezeichnung),
       ]
         .filter(Boolean)
         .join(" ")
@@ -125,6 +129,7 @@ export default function Auftraege() {
           fahrzeug={a.fahrzeug_id ? fahrzeugById.get(a.fahrzeug_id) : undefined}
           kunden={kunden}
           lagerTeile={lagerTeile}
+          leistungen={leistungen}
           startMitTeil={a.id === neuId}
           onChange={laden}
         />

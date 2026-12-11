@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { supabase, type Auftrag, type AuftragTeil, type Fahrzeug, type Kunde, type Teil } from "@/lib/supabase";
-import { STATUS, datumKurz, euro, statusInfo, summeMaterial } from "@/lib/auftrag";
+import { supabase, type Auftrag, type AuftragLeistung, type AuftragTeil, type Leistung, type Fahrzeug, type Kunde, type Teil } from "@/lib/supabase";
+import { STATUS, artInfo, datumKurz, euro, parseBetrag, parseMenge, statusInfo, summeLeistungen, summeMaterial, zahl } from "@/lib/auftrag";
 import AuftragFormular from "@/components/AuftragFormular";
 import AuftragTeilFormular from "@/components/AuftragTeilFormular";
+import AuftragLeistungFormular from "@/components/AuftragLeistungFormular";
 
 function Position({ p, onChange }: { p: AuftragTeil; onChange: () => void }) {
   const [aendern, setAendern] = useState(false);
@@ -83,12 +84,84 @@ function Position({ p, onChange }: { p: AuftragTeil; onChange: () => void }) {
   );
 }
 
+function LeistungPosition({ p, onChange }: { p: AuftragLeistung; onChange: () => void }) {
+  const [aendern, setAendern] = useState(false);
+  const [menge, setMenge] = useState(String(p.menge).replace(".", ","));
+  const [preis, setPreis] = useState(String(p.preis).replace(".", ","));
+  const [entfernen, setEntfernen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [fehler, setFehler] = useState("");
+  const a = artInfo(p.art);
+
+  async function speichern() {
+    setFehler("");
+    const m = parseMenge(menge);
+    if (m === null) return setFehler(`Bitte ${a.mengeLabel} größer als 0 eintragen.`);
+    const pr = parseBetrag(preis);
+    if (pr === null) return setFehler("Bitte einen Preis wie 39,90 eintragen.");
+    setBusy(true);
+    const { data, error } = await supabase.from("auftrag_leistungen").update({ menge: m, preis: pr }).eq("id", p.id).select("id");
+    setBusy(false);
+    if (error || !data || data.length === 0) return setFehler("Ändern hat nicht geklappt.");
+    setAendern(false);
+    onChange();
+  }
+
+  async function weg() {
+    setBusy(true);
+    setFehler("");
+    const { data, error } = await supabase.from("auftrag_leistungen").delete().eq("id", p.id).select("id");
+    setBusy(false);
+    if (error || !data || data.length === 0) return setFehler("Entfernen hat nicht geklappt.");
+    onChange();
+  }
+
+  return (
+    <div className="pos">
+      <div style={{ flex: "1 1 220px" }}>
+        <div>
+          <strong>{p.art === "pauschal" && Number(p.menge) === 1 ? "" : `${zahl.format(p.menge)} ${p.art === "stunde" ? "Std." : "×"} `}</strong>
+          {p.bezeichnung} <span className="badge">{a.label}</span>
+        </div>
+        <div className="muted">
+          {euro.format(p.preis)} {a.einheit} · zusammen {euro.format(Math.round(p.menge * p.preis * 100) / 100)}
+        </div>
+        {aendern && (
+          <div className="row" style={{ marginTop: 8 }}>
+            <input aria-label={a.mengeLabel} inputMode="decimal" style={{ width: 90 }} value={menge} onChange={(e) => setMenge(e.target.value)} />
+            <input aria-label="Preis in Euro" inputMode="decimal" style={{ width: 110 }} value={preis} onChange={(e) => setPreis(e.target.value)} />
+            <button className="primary" disabled={busy} onClick={speichern}>Speichern</button>
+            <button onClick={() => { setAendern(false); setFehler(""); }}>Abbrechen</button>
+          </div>
+        )}
+        {entfernen && (
+          <div className="warnbox" style={{ marginTop: 8 }}>
+            <div>Leistung aus dem Auftrag entfernen?</div>
+            <div className="row" style={{ marginTop: 8 }}>
+              <button className="danger" disabled={busy} onClick={weg}>Ja, entfernen</button>
+              <button onClick={() => setEntfernen(false)}>Abbrechen</button>
+            </div>
+          </div>
+        )}
+        {fehler && <p className="error">{fehler}</p>}
+      </div>
+      {!aendern && !entfernen && (
+        <div className="row">
+          <button onClick={() => setAendern(true)}>Menge und Preis ändern</button>
+          <button className="danger" onClick={() => setEntfernen(true)}>Entfernen</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AuftragKarte({
   auftrag,
   kunde,
   fahrzeug,
   kunden,
   lagerTeile,
+  leistungen,
   startMitTeil,
   onChange,
 }: {
@@ -97,11 +170,13 @@ export default function AuftragKarte({
   fahrzeug?: Fahrzeug;
   kunden: Kunde[];
   lagerTeile: Teil[];
+  leistungen: Leistung[];
   startMitTeil: boolean;
   onChange: () => void;
 }) {
   const [bearbeiten, setBearbeiten] = useState(false);
   const [teilFormular, setTeilFormular] = useState(startMitTeil);
+  const [leistungFormular, setLeistungFormular] = useState(false);
   const [loeschen, setLoeschen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState("");
@@ -138,6 +213,7 @@ export default function AuftragKarte({
 
   const st = statusInfo(auftrag.status);
   const positionen = [...auftrag.auftrag_teile].sort((a, b) => a.bezeichnung.localeCompare(b.bezeichnung));
+  const leistungsPos = [...(auftrag.auftrag_leistungen ?? [])].sort((a, b) => a.erstellt_am.localeCompare(b.erstellt_am));
   const ausLager = positionen.filter((p) => p.teil_id);
   const fz = fahrzeug
     ? `${fahrzeug.kennzeichen}${[fahrzeug.marke, fahrzeug.modell].filter(Boolean).length ? ` – ${[fahrzeug.marke, fahrzeug.modell].filter(Boolean).join(" ")}` : ""}`
@@ -205,6 +281,35 @@ export default function AuftragKarte({
         ) : (
           <div style={{ marginTop: 12 }}>
             <button onClick={() => setTeilFormular(true)}>+ Teil hinzufügen</button>
+          </div>
+        )}
+      </div>
+
+      <div style={{ marginTop: 16 }}>
+        <div style={{ fontWeight: 600 }}>Leistungen und Arbeitszeit</div>
+        {leistungsPos.length === 0 && !leistungFormular && <div className="muted">Noch keine Leistungen im Auftrag.</div>}
+        {leistungsPos.map((p) => (
+          <LeistungPosition key={p.id} p={p} onChange={onChange} />
+        ))}
+        {leistungsPos.length > 0 && (
+          <div className="summe">
+            <span>Leistungen (Endpreis inkl. MwSt.)</span>
+            <span>{euro.format(summeLeistungen(leistungsPos))}</span>
+          </div>
+        )}
+        {leistungFormular ? (
+          <AuftragLeistungFormular
+            auftragId={auftrag.id}
+            leistungen={leistungen}
+            onAbbrechen={() => setLeistungFormular(false)}
+            onFertig={() => {
+              setLeistungFormular(false);
+              onChange();
+            }}
+          />
+        ) : (
+          <div style={{ marginTop: 12 }}>
+            <button onClick={() => setLeistungFormular(true)}>+ Leistung hinzufügen</button>
           </div>
         )}
       </div>

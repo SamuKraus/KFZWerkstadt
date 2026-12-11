@@ -60,6 +60,40 @@ export type AuftragTeil = {
   einkaufspreis: number;
 };
 
+export type Leistung = {
+  id: string;
+  bezeichnung: string;
+  art: string;
+  preis: number;
+  notiz: string | null;
+  aktiv: boolean;
+};
+
+export type AuftragLeistung = {
+  id: string;
+  auftrag_id: string;
+  leistung_id: string | null;
+  bezeichnung: string;
+  art: string;
+  menge: number;
+  preis: number;
+  erstellt_am: string;
+};
+
+export type Reifensatz = {
+  id: string;
+  fahrzeug_id: string;
+  saison: string;
+  groesse: string | null;
+  lagerplatz: string | null;
+  profiltiefe_mm: number | null;
+  zustand: string | null;
+  preis: number;
+  eingelagert_am: string;
+  status: string;
+  ausgegeben_am: string | null;
+};
+
 export type Auftrag = {
   id: string;
   nummer: number;
@@ -70,6 +104,7 @@ export type Auftrag = {
   status: string;
   erstellt_am: string;
   auftrag_teile: AuftragTeil[];
+  auftrag_leistungen: AuftragLeistung[];
 };
 
 export type Bewegung = {
