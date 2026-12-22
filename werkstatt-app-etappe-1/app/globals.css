@@ -201,3 +201,12 @@ select.klein { width: auto; padding: 6px 8px; font-size: 14px; }
 .kachel-text { font-size: 14px; color: var(--muted); }
 .kachel.warn { border-color: var(--warn); }
 .kachel.warn .kachel-zahl { color: var(--warn); }
+
+/* Einklappbare Abschnitte im Auftrag, Hervorhebung, Historie */
+.abschnitt-kopf {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; text-align: left;
+  background: transparent; border: 0; padding: 4px 0; color: var(--text); cursor: pointer;
+}
+.abschnitt-kopf:hover { color: var(--accent); }
+.card.hervor { outline: 3px solid var(--accent); outline-offset: 2px; }
+.link-knopf { background: transparent; border: 0; padding: 4px 0; color: var(--link); text-decoration: underline; cursor: pointer; font-size: 14px; }

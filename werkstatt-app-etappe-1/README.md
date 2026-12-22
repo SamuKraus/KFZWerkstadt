@@ -115,6 +115,11 @@ Beim kostenlosen Supabase-Tarif gibt es **keine** automatischen Sicherungen, die
 - Einzelne Lagerbewegungen werden nie geändert oder gelöscht. Ein Fehler wird mit einer Gegenbuchung korrigiert.
 - Rechnungen müssen in Deutschland 8 Jahre aufbewahrt werden. Sobald es Rechnungen gibt, wird das Löschen von Kunden mit Rechnungen gesperrt.
 
+## Einklappen und Fahrzeug-Historie
+
+- Im Auftrag lassen sich die Abschnitte "Teile" und "Leistungen und Arbeitszeit" auf- und zuklappen (Anzahl und Summe stehen in der Kopfzeile).
+- Bei jedem Fahrzeug (Kunden und Fahrzeuge → Ansehen) steht eine Historie aller Aufträge zu diesem Auto, inklusive Beschreibung. Der Knopf "Zum Auftrag" springt direkt zum Auftrag. Es ist keine Datenbank-Änderung nötig.
+
 ## Nächste Etappe
 
 Aufträge und Arbeitszeit.

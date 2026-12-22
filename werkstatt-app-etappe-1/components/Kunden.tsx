@@ -6,7 +6,7 @@ import { tuevStatus } from "@/lib/fahrzeug";
 import KundeFormular from "@/components/KundeFormular";
 import KundeKarte from "@/components/KundeKarte";
 
-export default function Kunden() {
+export default function Kunden({ zumAuftrag }: { zumAuftrag: (id: string) => void }) {
   const [kunden, setKunden] = useState<Kunde[]>([]);
   const [suche, setSuche] = useState("");
   const [nurTuev, setNurTuev] = useState(false);
@@ -107,7 +107,7 @@ export default function Kunden() {
       )}
 
       {gefiltert.map((k) => (
-        <KundeKarte key={k.id} kunde={k} onChange={laden} />
+        <KundeKarte key={k.id} kunde={k} onChange={laden} zumAuftrag={zumAuftrag} />
       ))}
 
       {kunden.length > 0 && gefiltert.length === 0 && <div className="card muted">Nichts gefunden.</div>}
