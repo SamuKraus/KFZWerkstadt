@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import Lager from "@/components/Lager";
@@ -25,6 +25,12 @@ const TABS: { wert: Seite; label: string }[] = [
 
 export default function Shell({ session }: { session: Session }) {
   const [seite, setSeite] = useState<Seite>("start");
+  const [fokusAuftrag, setFokusAuftrag] = useState<string | null>(null);
+  const zumAuftrag = useCallback((id: string) => {
+    setFokusAuftrag(id);
+    setSeite("auftraege");
+  }, []);
+  const fokusErledigt = useCallback(() => setFokusAuftrag(null), []);
 
   return (
     <div className="wrap">
@@ -54,7 +60,7 @@ export default function Shell({ session }: { session: Session }) {
       {seite === "start" ? (
         <Startseite gehe={setSeite} />
       ) : seite === "auftraege" ? (
-        <Auftraege />
+        <Auftraege fokusId={fokusAuftrag} onFokusErledigt={fokusErledigt} />
       ) : seite === "bestellungen" ? (
         <Bestellungen />
       ) : seite === "lager" ? (
@@ -64,7 +70,7 @@ export default function Shell({ session }: { session: Session }) {
       ) : seite === "preise" ? (
         <Preisliste />
       ) : (
-        <Kunden />
+        <Kunden zumAuftrag={zumAuftrag} />
       )}
     </div>
   );

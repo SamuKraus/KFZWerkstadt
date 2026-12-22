@@ -6,7 +6,7 @@ import KundeFormular from "@/components/KundeFormular";
 import FahrzeugFormular from "@/components/FahrzeugFormular";
 import FahrzeugKarte from "@/components/FahrzeugKarte";
 
-export default function KundeKarte({ kunde, onChange }: { kunde: Kunde; onChange: () => void }) {
+export default function KundeKarte({ kunde, onChange, zumAuftrag }: { kunde: Kunde; onChange: () => void; zumAuftrag: (id: string) => void }) {
   const [bearbeiteKunde, setBearbeiteKunde] = useState(false);
   const [neuesFahrzeug, setNeuesFahrzeug] = useState(false);
   const [loeschen, setLoeschen] = useState(false);
@@ -84,7 +84,7 @@ export default function KundeKarte({ kunde, onChange }: { kunde: Kunde; onChange
       {[...kunde.fahrzeuge]
         .sort((a, b) => a.kennzeichen.localeCompare(b.kennzeichen))
         .map((fz) => (
-          <FahrzeugKarte key={fz.id} fz={fz} kundeId={kunde.id} onChange={onChange} />
+          <FahrzeugKarte key={fz.id} fz={fz} kundeId={kunde.id} onChange={onChange} zumAuftrag={zumAuftrag} />
         ))}
 
       {neuesFahrzeug ? (

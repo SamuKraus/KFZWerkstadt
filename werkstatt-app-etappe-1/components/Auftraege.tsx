@@ -6,7 +6,7 @@ import { STATUS } from "@/lib/auftrag";
 import AuftragFormular from "@/components/AuftragFormular";
 import AuftragKarte from "@/components/AuftragKarte";
 
-export default function Auftraege() {
+export default function Auftraege({ fokusId, onFokusErledigt }: { fokusId?: string | null; onFokusErledigt?: () => void }) {
   const [auftraege, setAuftraege] = useState<Auftrag[]>([]);
   const [kunden, setKunden] = useState<Kunde[]>([]);
   const [lagerTeile, setLagerTeile] = useState<Teil[]>([]);
@@ -17,6 +17,7 @@ export default function Auftraege() {
   const [neuId, setNeuId] = useState<string | null>(null);
   const [ladefehler, setLadefehler] = useState("");
   const [geladen, setGeladen] = useState(false);
+  const [hervor, setHervor] = useState<string | null>(null);
 
   const laden = useCallback(async () => {
     const [a, k, t, l] = await Promise.all([
@@ -40,6 +41,28 @@ export default function Auftraege() {
   useEffect(() => {
     laden();
   }, [laden]);
+
+  // Sprung aus der Fahrzeug-Historie: Filter zurücksetzen, zum Auftrag scrollen und kurz hervorheben
+  useEffect(() => {
+    if (!fokusId || !geladen) return;
+    setFilter("alle");
+    setSuche("");
+    setZeigeForm(false);
+    setHervor(fokusId);
+    onFokusErledigt?.();
+  }, [fokusId, geladen, onFokusErledigt]);
+
+  useEffect(() => {
+    if (!hervor) return;
+    const a = auftraege.find((x) => x.id === hervor);
+    if (!a) return;
+    const t1 = setTimeout(() => document.getElementById(`auftrag-${a.nummer}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    const t2 = setTimeout(() => setHervor(null), 4000);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [hervor, auftraege]);
 
   const kundeById = useMemo(() => new Map(kunden.map((k) => [k.id, k])), [kunden]);
   const fahrzeugById = useMemo(
@@ -131,6 +154,7 @@ export default function Auftraege() {
           lagerTeile={lagerTeile}
           leistungen={leistungen}
           startMitTeil={a.id === neuId}
+          hervorgehoben={a.id === hervor}
           onChange={laden}
         />
       ))}

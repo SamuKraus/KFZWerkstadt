@@ -85,6 +85,39 @@ function Position({ p, einheit, onChange }: { p: AuftragTeil; einheit: string; o
   );
 }
 
+function Abschnitt({
+  titel,
+  anzahl,
+  info,
+  offen,
+  setOffen,
+  children,
+}: {
+  titel: string;
+  anzahl: number;
+  info?: string;
+  offen: boolean;
+  setOffen: (v: boolean) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div style={{ marginTop: 16 }}>
+      <button
+        type="button"
+        className="abschnitt-kopf"
+        aria-expanded={offen}
+        onClick={() => setOffen(!offen)}
+      >
+        <span aria-hidden="true">{offen ? "▾" : "▸"}</span>
+        <span style={{ fontWeight: 600 }}>{titel}</span>
+        <span className="badge">{anzahl}</span>
+        {info && <span className="muted">{info}</span>}
+      </button>
+      {offen && <div>{children}</div>}
+    </div>
+  );
+}
+
 function LeistungPosition({ p, onChange }: { p: AuftragLeistung; onChange: () => void }) {
   const [aendern, setAendern] = useState(false);
   const [menge, setMenge] = useState(String(p.menge).replace(".", ","));
@@ -164,6 +197,7 @@ export default function AuftragKarte({
   lagerTeile,
   leistungen,
   startMitTeil,
+  hervorgehoben,
   onChange,
 }: {
   auftrag: Auftrag;
@@ -173,11 +207,14 @@ export default function AuftragKarte({
   lagerTeile: Teil[];
   leistungen: Leistung[];
   startMitTeil: boolean;
+  hervorgehoben?: boolean;
   onChange: () => void;
 }) {
   const [bearbeiten, setBearbeiten] = useState(false);
   const [teilFormular, setTeilFormular] = useState(startMitTeil);
   const [leistungFormular, setLeistungFormular] = useState(false);
+  const [teileOffen, setTeileOffen] = useState(true);
+  const [leistungenOffen, setLeistungenOffen] = useState(true);
   const [loeschen, setLoeschen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fehler, setFehler] = useState("");
@@ -221,7 +258,7 @@ export default function AuftragKarte({
     : null;
 
   return (
-    <div className="card" id={`auftrag-${auftrag.nummer}`}>
+    <div className={hervorgehoben ? "card hervor" : "card"} id={`auftrag-${auftrag.nummer}`}>
       <div className="spread">
         <div>
           <div style={{ fontWeight: 600 }}>
@@ -257,8 +294,13 @@ export default function AuftragKarte({
 
       <div style={{ whiteSpace: "pre-line", marginTop: 12 }}>{auftrag.beschreibung}</div>
 
-      <div style={{ marginTop: 16 }}>
-        <div style={{ fontWeight: 600 }}>Teile</div>
+      <Abschnitt
+        titel="Teile"
+        anzahl={positionen.length}
+        info={positionen.length > 0 ? `Material ${euro.format(summeMaterial(positionen))}` : undefined}
+        offen={teileOffen}
+        setOffen={setTeileOffen}
+      >
         {positionen.length === 0 && !teilFormular && <div className="muted">Noch keine Teile im Auftrag.</div>}
         {positionen.map((p) => (
           <Position key={p.id} p={p} einheit={lagerTeile.find((t) => t.id === p.teil_id)?.einheit ?? "Stück"} onChange={onChange} />
@@ -284,10 +326,15 @@ export default function AuftragKarte({
             <button onClick={() => setTeilFormular(true)}>+ Teil hinzufügen</button>
           </div>
         )}
-      </div>
+      </Abschnitt>
 
-      <div style={{ marginTop: 16 }}>
-        <div style={{ fontWeight: 600 }}>Leistungen und Arbeitszeit</div>
+      <Abschnitt
+        titel="Leistungen und Arbeitszeit"
+        anzahl={leistungsPos.length}
+        info={leistungsPos.length > 0 ? euro.format(summeLeistungen(leistungsPos)) : undefined}
+        offen={leistungenOffen}
+        setOffen={setLeistungenOffen}
+      >
         {leistungsPos.length === 0 && !leistungFormular && <div className="muted">Noch keine Leistungen im Auftrag.</div>}
         {leistungsPos.map((p) => (
           <LeistungPosition key={p.id} p={p} onChange={onChange} />
@@ -313,7 +360,7 @@ export default function AuftragKarte({
             <button onClick={() => setLeistungFormular(true)}>+ Leistung hinzufügen</button>
           </div>
         )}
-      </div>
+      </Abschnitt>
 
       {!loeschen ? (
         <div className="row" style={{ marginTop: 16 }}>
