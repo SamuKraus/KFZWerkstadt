@@ -213,7 +213,7 @@ export default function AuftragKarte({
   const [bearbeiten, setBearbeiten] = useState(false);
   const [teilFormular, setTeilFormular] = useState(startMitTeil);
   const [leistungFormular, setLeistungFormular] = useState(false);
-  const [teileOffen, setTeileOffen] = useState(true);
+  const [teileOffen, setTeileOffen] = useState(startMitTeil);
   const [leistungenOffen, setLeistungenOffen] = useState(true);
   const [loeschen, setLoeschen] = useState(false);
   const [busy, setBusy] = useState(false);
